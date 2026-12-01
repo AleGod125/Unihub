@@ -1,0 +1,170 @@
+<div class="course">
+  @if (message(); as m) {
+    <p class="success-line" role="status">{{ m }}</p>
+  }
+  @if (error() && !editor()) {
+    <p class="form-error" role="alert">{{ error() }}</p>
+  }
+
+  <app-disclosure [title]="'doc.course.general' | t" [meta]="meta(general(), 'materials')" [open]="isOpen(0)" (openChange)="setOpen(0, $event)">
+    <div class="toolbar">
+      <p>{{ 'doc.course.generalLead' | t }}</p>
+      @if (canTeach()) {
+        <span class="row-actions">
+          <button type="button" class="btn btn--ghost btn--small" (click)="startCreate(null, 'presentacion')">{{ 'doc.course.introduce' | t }}</button>
+          <button type="button" class="btn btn--ghost btn--small" (click)="startCreate(null, 'cv')">{{ 'doc.course.uploadCv' | t }}</button>
+          <button type="button" class="btn btn--ghost btn--small" (click)="startCreate(null, 'material')">{{ 'doc.course.addMaterial' | t }}</button>
+        </span>
+      }
+    </div>
+    @if (editor()?.mode === 'create' && editorCut() === null) {
+      <ng-container *ngTemplateOutlet="editorTpl" />
+    }
+    <ng-container *ngTemplateOutlet="listTpl; context: { $implicit: general(), full: true, empty: ('doc.course.emptyGeneral' | t) }" />
+  </app-disclosure>
+
+  @for (c of cuts; track c) {
+    <app-disclosure [title]="'doc.cutN' | t: { n: c }" [meta]="meta(byCut(c), 'activities')" [open]="isOpen(c)" (openChange)="setOpen(c, $event)">
+      @if (canTeach()) {
+        <div class="toolbar">
+          <p>{{ 'doc.course.cutLead' | t: { n: c } }}</p>
+          <button type="button" class="btn btn--light btn--small" (click)="startCreate(c)">{{ 'doc.course.newActivity' | t }}</button>
+        </div>
+      }
+      @if (editor()?.mode === 'create' && editorCut() === c) {
+        <ng-container *ngTemplateOutlet="editorTpl" />
+      }
+      <ng-container *ngTemplateOutlet="listTpl; context: { $implicit: byCut(c), full: false, empty: ('doc.course.emptyCut' | t: { n: c }) }" />
+    </app-disclosure>
+  }
+</div>
+
+<ng-template #listTpl let-items let-full="full" let-empty="empty">
+  <div class="alist" [class.alist-full]="full">
+    @for (a of items; track a.id) {
+      @if (editor()?.mode === 'edit' && editor()?.id === a.id) {
+        <ng-container *ngTemplateOutlet="editorTpl" />
+      } @else {
+        <ng-container *ngTemplateOutlet="rowTpl; context: { $implicit: a }" />
+      }
+    } @empty {
+      @if (!editor()) {
+        <p class="empty">{{ list.isLoading() ? ('common.loading' | t) : empty }}</p>
+      }
+    }
+  </div>
+</ng-template>
+
+<ng-template #rowTpl let-a>
+  <article class="arow" [class.is-draft]="a.status === 'borrador'">
+    <div class="a-main">
+      <p class="a-title">
+        <span class="kind-tag">{{ kind[a.kind] | t }}</span>
+        @if (a.kind !== 'material') {
+          <a [routerLink]="['/docencia/actividades', a.id]">{{ a.title }}</a>
+        } @else {
+          <strong>{{ a.title }}</strong>
+        }
+      </p>
+      @if (a.description) {
+        <p class="a-desc">{{ a.description }}</p>
+      }
+      <p class="a-meta">
+        @if (a.kind !== 'material') {
+          <span>{{ a.dueAt ? due(a.dueAt) + ' · ' + when(a.dueAt) : ('fmt.noDue' | t) }}</span>
+        }
+        <span class="status" [attr.data-status]="a.status === 'publicada' ? 'done' : 'pending'">{{ (a.status === 'publicada' ? 'doc.published' : 'doc.draft') | t }}</span>
+        @if (a.kind !== 'material') {
+          <span>{{ 'doc.n.submissions' | t: { count: a.submissions ?? 0 } }}</span>
+          @if (a.pendingReview) {
+            <span><span class="count-pill">{{ a.pendingReview }}</span> {{ 'doc.toReviewLower' | t }}</span>
+          }
+        }
+      </p>
+      @if (a.files.length) {
+        <p class="a-files">
+          @for (f of a.files; track f.id) {
+            <a class="file-chip" [href]="fileUrl(f.id)">{{ f.name }} <small>{{ size(f.size) }}</small></a>
+          }
+        </p>
+      }
+    </div>
+    @if (canTeach()) {
+      <div class="a-actions row-actions">
+        @if (confirmDeleteId() === a.id) {
+          <button type="button" class="btn btn--danger-ghost btn--small" (click)="remove(a.id)">{{ 'doc.course.yesDelete' | t }}</button>
+          <button type="button" class="btn btn--ghost btn--small" (click)="confirmDeleteId.set(null)">{{ 'common.cancel' | t }}</button>
+        } @else {
+          @if (a.kind !== 'material') {
+            <a class="btn btn--ghost btn--small" [routerLink]="['/docencia/actividades', a.id]">{{ 'doc.review' | t }}</a>
+          }
+          @if (a.status === 'borrador') {
+            <button type="button" class="btn btn--ghost btn--small" (click)="publish(a.id)">{{ 'doc.publish' | t }}</button>
+          }
+          <button type="button" class="btn btn--ghost btn--small" (click)="startEdit(a)">{{ 'common.edit' | t }}</button>
+          <button type="button" class="icon-btn" [attr.aria-label]="'doc.course.deleteTitle' | t: { title: a.title }" [attr.title]="'common.delete' | t" (click)="confirmDeleteId.set(a.id); error.set(null)">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M6.5 5V3.5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1V5M5 5l.6 8.4a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9L13 5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        }
+      </div>
+    }
+  </article>
+</ng-template>
+
+<ng-template #editorTpl>
+  <form class="inline-panel editor" (submit)="$event.preventDefault(); save()">
+    @if (editor()?.mode === 'create' && !editor()?.preset && form.cut !== null) {
+      <div class="seg compact" role="radiogroup" [attr.aria-label]="'doc.course.typeAria' | t">
+        @for (k of ['tarea', 'proyecto', 'material']; track k) {
+          <button type="button" role="radio" [attr.aria-checked]="form.kind === k" [attr.aria-selected]="form.kind === k" (click)="form.kind = k">{{ kind[k] | t }}</button>
+        }
+      </div>
+    }
+    <div class="form-row">
+      <label class="field" style="flex: 2 1 16rem"><span>{{ 'doc.title' | t }}</span><input class="input" name="title" [(ngModel)]="form.title" maxlength="200" /></label>
+      @if (form.kind !== 'material') {
+        <label class="field" style="width: 13rem"><span>{{ 'doc.course.dueDate' | t }}</span><input class="input" type="datetime-local" name="dueAt" [(ngModel)]="form.dueAt" /></label>
+        <label class="field" style="width: 8rem"><span>{{ 'doc.course.maxGrade' | t }}</span><input class="input" type="number" min="0.1" max="5" step="0.1" name="maxScore" [(ngModel)]="form.maxScore" /></label>
+      }
+      <label class="field" style="width: 11rem">
+        <span>{{ 'doc.course.location' | t }}</span>
+        <select class="select" name="cut" [(ngModel)]="form.cut">
+          <option [ngValue]="null">{{ 'doc.course.general' | t }}</option>
+          @for (c of cuts; track c) {
+            <option [ngValue]="c">{{ 'doc.cutN' | t: { n: c } }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    <label class="field">
+      <span>{{ (editor()?.preset === 'presentacion' ? 'doc.course.introField' : 'doc.course.description') | t }}</span>
+      <textarea class="input textarea" [rows]="editor()?.preset === 'presentacion' ? 5 : 2" name="description" [(ngModel)]="form.description" maxlength="5000"
+        [placeholder]="editor()?.preset === 'presentacion' ? ('doc.course.introPlaceholder' | t) : ''"></textarea>
+    </label>
+    @if (form.kind !== 'material') {
+      <label class="field"><span>{{ 'doc.instructions' | t }}</span><textarea class="input textarea" rows="3" name="instructions" [(ngModel)]="form.instructions" maxlength="10000"></textarea></label>
+    }
+    <div class="form-row">
+      <label class="field" style="flex: 1 1 18rem">
+        <span>{{ (editor()?.preset === 'cv' ? 'doc.course.cvField' : editor()?.mode === 'edit' ? 'doc.course.addFiles' : 'doc.course.attachments') | t }}</span>
+        <input class="input file" type="file" [multiple]="editor()?.preset !== 'cv'" (change)="pick($event)" />
+      </label>
+      @if (form.kind !== 'material') {
+        <label class="check"><input type="checkbox" name="acceptsFiles" [(ngModel)]="form.acceptsFiles" /> {{ 'doc.course.acceptsFiles' | t }}</label>
+        <label class="check"><input type="checkbox" name="acceptsText" [(ngModel)]="form.acceptsText" /> {{ 'doc.course.acceptsText' | t }}</label>
+      }
+      @if (editor()?.mode === 'create' || !form.publish) {
+        <label class="check"><input type="checkbox" name="publish" [(ngModel)]="form.publish" /> {{ 'doc.course.publishNow' | t }}</label>
+      }
+    </div>
+    @if (error(); as e) {
+      <p class="form-error" role="alert">{{ e }}</p>
+    }
+    <div class="form-row">
+      <button type="submit" class="btn btn--accent btn--small" [attr.aria-disabled]="saving()">
+        {{ (saving() ? 'doc.saving' : editor()?.mode === 'edit' ? 'doc.course.saveChanges' : form.publish ? 'doc.publish' : 'doc.course.saveDraft') | t }}
+      </button>
+      <button type="button" class="btn btn--ghost btn--small" (click)="cancelEditor()">{{ 'common.cancel' | t }}</button>
+    </div>
+  </form>
+</ng-template>

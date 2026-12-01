@@ -1,0 +1,121 @@
+<figure
+  class="frame"
+  appInView
+  (visibleChange)="onVisible($event)"
+  (pointerenter)="setHover(true)"
+  (pointerleave)="setHover(false)"
+  [attr.aria-label]="'pub.frame.label' | t"
+>
+  <div class="chrome" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
+
+  <div class="body" aria-hidden="true">
+    <aside class="side">
+      <div class="side-brand">
+        <app-brand-mark [size]="20" [withName]="false" />
+        <span>UniHub</span>
+      </div>
+      <div class="side-nav-wrap" [style.--active]="activeIndex()">
+        <div class="side-indicator"></div>
+        <ul class="side-nav">
+        @for (item of modules; track item.id; let i = $index) {
+          <li [attr.data-module]="item.id" [class.is-current]="i === activeIndex()" [style.--i]="i">
+            {{ item.label | t }}
+          </li>
+        }
+        </ul>
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="head">
+        <span class="title" [class.is-swapping]="swapping()">{{ currentLabel() | t }}</span>
+        <span class="sk sk--pill"></span>
+      </div>
+
+      <div class="view-slot">
+          @switch (current()) {
+            @case ('home') {
+              <div class="grid">
+                <div class="card card--wide">
+                  <span class="card-title">{{ 'pub.frame.weekSchedule' | t }}</span>
+                  <div class="week week--mini">
+                    @for (s of slots; track s) {
+                      <span class="slot" [class.slot--on]="s % 4 === 0" [style.--i]="s"></span>
+                    }
+                  </div>
+                </div>
+                <div class="card">
+                  <span class="card-title">{{ 'pub.mod.tasks' | t }}</span>
+                  @for (n of [0, 1, 2]; track n) {
+                    <div class="task" [style.--i]="n"><span class="check"></span><span class="sk"></span></div>
+                  }
+                </div>
+                <div class="card">
+                  <span class="card-title">{{ 'pub.mod.notices' | t }}</span>
+                  <span class="sk"></span>
+                  <span class="sk sk--short"></span>
+                </div>
+                <div class="card">
+                  <span class="card-title">{{ 'pub.frame.nextMeeting' | t }}</span>
+                  <span class="sk"></span>
+                  <span class="sk sk--button"></span>
+                </div>
+              </div>
+            }
+            @case ('schedule') {
+              <div class="card">
+                <div class="week">
+                  @for (day of weekDays; track day) {
+                    <span class="week-day">{{ day | t }}</span>
+                  }
+                  @for (s of slots; track s) {
+                    <span class="slot slot--tall" [class.slot--on]="s % 3 === 1 || s === 12" [style.--i]="s"></span>
+                  }
+                </div>
+              </div>
+            }
+            @case ('tasks') {
+              <div class="card">
+                @for (n of [0, 1, 2, 3, 4]; track n) {
+                  <div class="task task--row" [style.--i]="n">
+                    <span class="check check--auto"></span>
+                    <span class="sk"></span>
+                    <span class="sk sk--tag"></span>
+                  </div>
+                }
+              </div>
+            }
+            @case ('notices') {
+              <div class="card">
+                @for (n of [0, 1, 2, 3]; track n) {
+                  <div class="notice" [style.--i]="n">
+                    <span class="dot" [class.dot--new]="n === 0"></span>
+                    <div class="notice-lines">
+                      <span class="sk"></span>
+                      <span class="sk sk--short"></span>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+            @case ('meetings') {
+              <div class="call">
+                <div class="call-stage">
+                  <span class="avatar avatar--speaking"></span>
+                </div>
+                <div class="call-people">
+                  @for (n of [0, 1, 2, 3]; track n) {
+                    <span class="avatar avatar--small" [style.--i]="n"></span>
+                  }
+                </div>
+              </div>
+            }
+          }
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="caption">{{ 'pub.frame.caption' | t }}</figcaption>
+</figure>

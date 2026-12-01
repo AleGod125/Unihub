@@ -1,0 +1,43 @@
+<section class="page" aria-labelledby="admin-home-title">
+  <header class="page-header">
+    <div>
+      <h1 id="admin-home-title">{{ 'admin.title' | t }}</h1>
+      <p>{{ 'admin.lead' | t }}</p>
+    </div>
+  </header>
+
+  @if (data.error()) {
+    <p class="error-state" role="alert">{{ 'admin.loadError' | t }}</p>
+  } @else if (data.value(); as accounts) {
+    @if (!accounts.length) {
+      <p class="empty-note">{{ 'admin.empty' | t }}</p>
+    } @else {
+      <div class="role-groups">
+        @for (role of roleOrder; track role) {
+          @if (byRole(role); as accs) {
+            @if (accs.length) {
+              <section class="panel" [attr.aria-labelledby]="'admin-group-' + role">
+                <div class="panel-header">
+                  <h2 [id]="'admin-group-' + role">{{ roleKeys[role] | t }}</h2>
+                </div>
+                <ul class="accounts">
+                  @for (acc of accs; track acc.email) {
+                    <li class="account">
+                      <div class="who">
+                        <strong>{{ acc.name }}</strong>
+                        <small>{{ acc.email }}@if (acc.scope) { · {{ acc.scope }} }</small>
+                      </div>
+                      <button type="button" class="btn btn--accent btn--small" (click)="enter(acc.email, acc.role)">
+                        {{ 'admin.enter' | t }} {{ acc.name }}
+                      </button>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+          }
+        }
+      </div>
+    }
+  }
+</section>

@@ -1,0 +1,198 @@
+<section class="page" aria-labelledby="finance-title">
+  <header class="page-header">
+    <div>
+      <h1 id="finance-title">{{ 'nav.finance' | t }}</h1>
+      @if (data.value(); as d) {
+        <p>{{ 'rect.fin.lead' | t: { period: d.period } }}@if (d.previousPeriod) { {{ 'rect.fin.comparedWith' | t: { period: d.previousPeriod } }}}. {{ 'rect.fin.currency' | t }}</p>
+      }
+    </div>
+  </header>
+
+  <p class="note">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v6.5h-9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /></svg>
+    {{ scopeNote | t }}
+  </p>
+
+  @if (data.error()) {
+    <p class="error-state" role="alert">{{ 'rect.fin.loadError' | t }}</p>
+  } @else if (data.value(); as d) {
+    @if (periods.isCurrent(d.period)) {
+      <p class="note">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM8 4.5V8l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+        {{ 'rect.fin.inProgressNote' | t }}
+      </p>
+    }
+
+    <div class="kpi-grid kpi-grid--six">
+      <app-kpi-card [label]="'rect.fin.billed' | t" [value]="copM(d.billed.value)" [compared]="d.billed" [against]="d.previousPeriod" [hint]="cop(d.billed.value)" goodWhen="neutral" />
+      <app-kpi-card [label]="'rect.fin.collected' | t" [value]="copM(d.collected.value)" [compared]="d.collected" [against]="d.previousPeriod" [hint]="cop(d.collected.value)" />
+      <app-kpi-card [label]="'rect.fin.outstanding' | t" [value]="copM(d.outstanding.value)" [compared]="d.outstanding" [against]="d.previousPeriod" [hint]="cop(d.outstanding.value)" goodWhen="down" />
+      <app-kpi-card [label]="'rect.fin.collection' | t" [value]="pct(d.collectionRate.value)" [compared]="d.collectionRate" [against]="d.previousPeriod" />
+      <app-kpi-card [label]="'rect.fin.discounts' | t" [value]="copM(d.discounts.value)" [compared]="d.discounts" [against]="d.previousPeriod" goodWhen="neutral" />
+      <app-kpi-card [label]="'rect.fin.studentsBilled' | t" [value]="int(d.studentsBilled)" />
+    </div>
+
+    <section class="panel" aria-labelledby="finance-chart-title">
+      <div class="panel-header">
+        <h2 id="finance-chart-title">{{ 'rect.fin.chartTitle' | t }}</h2>
+      </div>
+      <div class="panel-body">
+        <app-line-chart [label]="'rect.fin.chartLabel' | t" [labels]="chart().labels" [series]="chart().series" [format]="copM" [fromZero]="true" />
+      </div>
+    </section>
+
+    @if (d.byFaculty.length > 1) {
+    <section class="panel" aria-labelledby="by-faculty-title">
+      <div class="panel-header"><h2 id="by-faculty-title">{{ 'rect.fin.byFaculty' | t }}</h2></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'rect.col.faculty' | t }}</th>
+              <th scope="col">{{ 'rect.fin.billed' | t }}</th>
+              <th scope="col" class="num">{{ 'rect.fin.collected' | t }}</th>
+              <th scope="col" class="num">{{ 'rect.fin.balance' | t }}</th>
+              <th scope="col" class="num">{{ 'rect.fin.collection' | t }}</th>
+              <th scope="col" class="num">{{ 'rect.fin.discounts' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of d.byFaculty; track f.id) {
+              <tr>
+                <td>{{ f.name }}</td>
+                <td>
+                  <span class="meter">
+                    <span><i [style.width.%]="(f.billed / maxBilled()) * 100"></i></span>
+                    <span>{{ cop(f.billed) }}</span>
+                  </span>
+                </td>
+                <td class="num">{{ cop(f.collected) }}</td>
+                <td class="num">{{ cop(f.outstanding) }}</td>
+                <td class="num">{{ pct(f.collectionRate) }}</td>
+                <td class="num">{{ cop(f.discounts) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    }
+
+    <section class="panel" aria-labelledby="by-program-title">
+      <div class="panel-header">
+        <div>
+          <h2 id="by-program-title">{{ 'rect.fin.byProgram' | t }}</h2>
+          <p>{{ 'rect.fin.byProgramLead' | t }}</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'rect.col.program' | t }}</th>
+              <th scope="col">{{ 'rect.col.faculty' | t }}</th>
+              <th scope="col" class="num">{{ 'rect.fin.tuition' | t }}</th>
+              <th scope="col" class="num">{{ 'nav.students' | t }}</th>
+              <th scope="col" class="num">{{ 'rect.fin.billed' | t }}</th>
+              <th scope="col" class="num">{{ 'rect.fin.collected' | t }}</th>
+              <th scope="col" class="num">{{ 'rect.fin.collection' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of d.byProgram; track p.id) {
+              <tr>
+                <td>{{ p.name }}</td>
+                <td class="muted">{{ p.faculty }}</td>
+                <td class="num">{{ cop(p.tuition) }}</td>
+                <td class="num">{{ int(p.charges) }}</td>
+                <td class="num">{{ cop(p.billed) }}</td>
+                <td class="num">{{ cop(p.collected) }}</td>
+                <td class="num">{{ pct(p.collectionRate) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="charges-title">
+      <div class="panel-header">
+        <div style="flex: 1 1 14rem">
+          <h2 id="charges-title">{{ 'rect.fin.invoices' | t }}</h2>
+          <p>{{ 'rect.fin.invoicesLead' | t }}</p>
+        </div>
+        <div class="form-row" style="flex: 2 1 32rem">
+          <label class="field" style="flex: 1 1 12rem">
+            <span>{{ 'common.search' | t }}</span>
+            <input class="input" type="search" [placeholder]="'rect.fin.searchPlaceholder' | t" [value]="query()" (input)="setChargeFilter(query, $any($event.target).value)" />
+          </label>
+          @if (d.byProgram.length > 1) {
+            <label class="field" style="flex: 1 1 12rem">
+              <span>{{ 'rect.col.program' | t }}</span>
+              <select class="select" [value]="chargeProgramId()" (change)="setChargeFilter(chargeProgramId, $any($event.target).value)">
+                <option value="">{{ 'common.all' | t }}</option>
+                @for (p of d.byProgram; track p.id) {
+                  <option [value]="p.id">{{ p.name }}</option>
+                }
+              </select>
+            </label>
+          }
+          <label class="field" style="flex: 0 1 9rem">
+            <span>{{ 'rect.col.status' | t }}</span>
+            <select class="select" [value]="chargeStatus()" (change)="setChargeFilter(chargeStatus, $any($event.target).value)">
+              <option value="">{{ 'common.all' | t }}</option>
+              <option value="pendiente">{{ 'rect.fin.f.pendiente' | t }}</option>
+              <option value="parcial">{{ 'rect.fin.f.parcial' | t }}</option>
+              <option value="pagado">{{ 'rect.fin.f.pagado' | t }}</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <caption class="visually-hidden">{{ 'rect.fin.invoices' | t }}, {{ 'rect.pageOf' | t: { page: page(), pages: chargePages() } }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'rect.col.student' | t }}</th>
+              <th scope="col">{{ 'rect.col.program' | t }}</th>
+              <th scope="col" class="num">{{ 'rect.fin.tuition' | t }}</th>
+              <th scope="col" class="num">{{ 'rect.fin.paid' | t }}</th>
+              <th scope="col">{{ 'rect.fin.due' | t }}</th>
+              <th scope="col">{{ 'rect.col.status' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of charges.value()?.items ?? []; track c.id) {
+              <tr>
+                <td><span class="person"><a [routerLink]="[base, 'estudiantes', c.studentId]">{{ c.studentName }}</a><small>{{ c.studentCode }}</small></span></td>
+                <td style="min-width: 13rem"><span class="person">{{ c.program.name }}<small>{{ c.faculty.name }}</small></span></td>
+                <td class="num">{{ cop(c.netAmount) }}</td>
+                <td class="num">{{ cop(c.paidAmount) }}</td>
+                <td class="muted nowrap">{{ date(c.dueOn) }}</td>
+                <td><span class="status" [attr.data-status]="c.status">{{ chargeStatusLabel[c.status] | t }}</span></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="muted">{{ (charges.isLoading() ? 'common.loading' : 'rect.fin.empty') | t }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel-footer">
+        <p>{{ 'rect.fin.count' | t: { count: int(charges.value()?.total ?? 0) } }}</p>
+        <div class="form-row">
+          <button type="button" class="btn btn--ghost btn--small" [disabled]="page() <= 1" (click)="page.set(page() - 1)">{{ 'common.previous' | t }}</button>
+          <span class="page-count">{{ 'rect.pageOf' | t: { page: page(), pages: chargePages() } }}</span>
+          <button type="button" class="btn btn--ghost btn--small" [disabled]="page() >= chargePages()" (click)="page.set(page() + 1)">{{ 'common.next' | t }}</button>
+        </div>
+      </div>
+    </section>
+  } @else {
+    <div class="kpi-grid kpi-grid--six" aria-hidden="true">
+      @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+        <div class="skeleton-block" style="height: 7rem"></div>
+      }
+    </div>
+  }
+</section>

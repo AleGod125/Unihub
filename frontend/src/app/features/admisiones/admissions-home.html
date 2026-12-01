@@ -1,0 +1,72 @@
+<section class="page" aria-labelledby="adm-home-title">
+  <header class="page-header">
+    <div>
+      <h1 id="adm-home-title">{{ 'adm.home.title' | t }}</h1>
+      <p>{{ 'adm.home.lead' | t }}</p>
+    </div>
+    <a class="btn btn--accent" routerLink="/admisiones/nueva">{{ 'adm.nav.new' | t }}</a>
+  </header>
+
+  @if (data.error()) {
+    <p class="error-state" role="alert">{{ 'adm.home.loadError' | t }}</p>
+  } @else if (data.value(); as d) {
+    <div class="stats">
+      <div class="stat">
+        <p class="label">{{ 'adm.home.today' | t }}</p>
+        <p class="value">{{ int(d.today) }}</p>
+      </div>
+      <div class="stat">
+        <p class="label">{{ 'adm.home.period' | t: { code: d.periodCode } }}</p>
+        <p class="value">{{ int(d.periodTotal) }}</p>
+      </div>
+    </div>
+  }
+
+  <section class="panel" aria-labelledby="adm-latest-title">
+    <div class="panel-header">
+      <h2 id="adm-latest-title">{{ 'adm.home.latest' | t }}</h2>
+      <label class="field search">
+        <span class="sr-only">{{ 'common.search' | t }}</span>
+        <input class="input" type="search" [placeholder]="'adm.home.search' | t" [value]="query()" (input)="search($any($event.target).value)" />
+      </label>
+    </div>
+    @if (data.value(); as d) {
+      @if (d.items.length) {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'adm.col.person' | t }}</th>
+                <th scope="col">{{ 'adm.col.document' | t }}</th>
+                <th scope="col">{{ 'adm.col.program' | t }}</th>
+                <th scope="col">{{ 'adm.col.date' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of d.items; track a.id) {
+                <tr>
+                  <td><a class="row-link" [routerLink]="['/admisiones/registro', a.id]">{{ a.name }}</a><small class="sub">{{ a.institutionalEmail }}</small></td>
+                  <td>{{ a.documentType }} {{ a.documentNumber }}</td>
+                  <td>{{ a.program.name }}</td>
+                  <td>{{ when(a.createdAt) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="panel-footer">
+          <span class="page-count">{{ 'adm.home.count' | t: { count: d.total } }}</span>
+          <span class="pager">
+            <button type="button" class="btn btn--ghost btn--small" [disabled]="page() <= 1" (click)="page.set(page() - 1)">{{ 'adm.prev' | t }}</button>
+            <span class="page-count">{{ page() }} / {{ pages(d.total) }}</span>
+            <button type="button" class="btn btn--ghost btn--small" [disabled]="page() >= pages(d.total)" (click)="page.set(page() + 1)">{{ 'common.next' | t }}</button>
+          </span>
+        </div>
+      } @else {
+        <p class="empty-note">{{ (query() ? 'adm.home.noMatch' : 'adm.home.empty') | t }}</p>
+      }
+    } @else if (!data.error()) {
+      <div class="skeleton-block" style="height: 10rem; margin: 1.25rem"></div>
+    }
+  </section>
+</section>

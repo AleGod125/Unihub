@@ -1,0 +1,90 @@
+<section class="page" aria-labelledby="students-title">
+  <header class="page-header">
+    <div>
+      <h1 id="students-title">{{ 'nav.students' | t }}</h1>
+      <p>{{ 'rect.students.lead' | t }}</p>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-header">
+      <div class="form-row" style="flex: 1">
+        <label class="field" style="flex: 1 1 14rem">
+          <span>{{ 'common.search' | t }}</span>
+          <input class="input" type="search" [placeholder]="'rect.students.searchPlaceholder' | t" [value]="query()" (input)="setFilter(query, $any($event.target).value)" />
+        </label>
+        <label class="field">
+          <span>{{ 'rect.col.faculty' | t }}</span>
+          <select class="select" [value]="facultyId()" (change)="setFaculty($any($event.target).value)">
+            <option value="">{{ 'rect.allF' | t }}</option>
+            @for (f of faculties.value() ?? []; track f.id) {
+              <option [value]="f.id">{{ f.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span>{{ 'rect.col.program' | t }}</span>
+          <select class="select" [value]="programId()" (change)="setFilter(programId, $any($event.target).value)">
+            <option value="">{{ 'common.all' | t }}</option>
+            @for (p of programs.value() ?? []; track p.id) {
+              <option [value]="p.id">{{ p.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span>{{ 'rect.col.status' | t }}</span>
+          <select class="select" [value]="status()" (change)="setFilter(status, $any($event.target).value)">
+            <option value="">{{ 'common.all' | t }}</option>
+            <option value="activo">{{ 'rect.students.f.activo' | t }}</option>
+            <option value="aplazado">{{ 'rect.students.f.aplazado' | t }}</option>
+            <option value="retirado">{{ 'rect.students.f.retirado' | t }}</option>
+            <option value="graduado">{{ 'rect.students.f.graduado' | t }}</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    @if (contact.error(); as e) {
+      <p class="form-error pad" role="alert">{{ e }}</p>
+    }
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <caption class="visually-hidden">{{ 'nav.students' | t }}, {{ 'rect.pageOf' | t: { page: page(), pages: pages() } }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'rect.col.code' | t }}</th>
+            <th scope="col">{{ 'rect.col.student' | t }}</th>
+            <th scope="col">{{ 'rect.col.program' | t }}</th>
+            <th scope="col" class="num">{{ 'rect.col.semester' | t }}</th>
+            <th scope="col">{{ 'rect.col.status' | t }}</th>
+            <th scope="col"><span class="visually-hidden">{{ 'rect.col.actions' | t }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of result.value()?.items ?? []; track s.id) {
+            <tr>
+              <td class="muted">{{ s.code }}</td>
+              <td><span class="person"><a [routerLink]="[base, 'estudiantes', s.id]">{{ s.name }}</a><small>{{ s.email }}</small></span></td>
+              <td><span class="person">{{ s.program.name }}<small>{{ s.faculty.name }}</small></span></td>
+              <td class="num">{{ s.level }}</td>
+              <td><span class="status" [attr.data-status]="s.status">{{ statusLabel[s.status] | t }}</span></td>
+              <td class="num"><app-contact-actions [userId]="s.userId" [name]="s.name" [base]="base" /></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="muted">{{ (result.isLoading() ? 'common.loading' : 'rect.students.empty') | t }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel-footer">
+      <p>{{ 'rect.students.count' | t: { count: int(result.value()?.total ?? 0) } }}</p>
+      <div class="form-row">
+        <button type="button" class="btn btn--ghost btn--small" [disabled]="page() <= 1" (click)="page.set(page() - 1)">{{ 'common.previous' | t }}</button>
+        <span class="page-count">{{ 'rect.pageOf' | t: { page: page(), pages: pages() } }}</span>
+        <button type="button" class="btn btn--ghost btn--small" [disabled]="page() >= pages()" (click)="page.set(page() + 1)">{{ 'common.next' | t }}</button>
+      </div>
+    </div>
+  </section>
+</section>

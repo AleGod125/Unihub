@@ -1,0 +1,192 @@
+<section class="page" aria-labelledby="enroll-title">
+  <header class="page-header">
+    <div>
+      <h1 id="enroll-title">{{ 'est.prog.step2' | t }}</h1>
+      @if (offer.value(); as o) {
+        <p>{{ o.program.name }}@if (o.period) { · {{ 'est.period' | t: { code: o.period.code } }}}</p>
+      }
+    </div>
+  </header>
+
+  <app-enrollment-steps [current]="2" />
+
+  @if (offer.error()) {
+    <p class="error-state" role="alert">{{ 'est.en.loadError' | t }}</p>
+  } @else if (offer.value(); as o) {
+    @if (!o.open) {
+      <div class="panel empty">
+        <strong>{{ 'est.en.closed' | t }}</strong>
+        {{ 'est.en.closedBody' | t }}
+        <a class="back-link" routerLink="/estudiante/matricula">{{ 'est.prog.backToStanding' | t }}</a>
+      </div>
+    } @else if (o.confirmed.length) {
+      @if (done(); as r) {
+        <div class="done-banner" role="status">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="check" pathLength="1" d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          <div>
+            <strong>{{ 'est.en.doneTitle' | t }}</strong>
+            <span>{{ 'est.en.doneBody' | t: { subjects: ('est.subjectCount' | t: { count: r.sections }), credits: ('est.creditsCount' | t: { count: r.credits }), period: r.period } }}</span>
+            @if (r.extraAmount) { <span>{{ 'est.prog.doneExtra' | t: { amount: cop(r.extraAmount) } }}</span> }
+          </div>
+        </div>
+      } @else {
+        <p class="note">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM5.5 8l1.8 1.8L10.8 6.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          {{ 'est.en.alreadyDone' | t: { code: o.period?.code ?? '' } }}
+        </p>
+      }
+      <section class="panel">
+        <div class="panel-header"><h2>{{ 'est.en.scheduleOf' | t: { code: o.period?.code ?? '' } }}</h2></div>
+        <div class="panel-body"><app-week-grid [blocks]="confirmedBlocks()" [label]="'est.en.confirmedLabel' | t: { code: o.period?.code ?? '' }" /></div>
+      </section>
+      <section class="panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th scope="col">{{ 'est.subject' | t }}</th><th scope="col">{{ 'est.professor' | t }}</th><th scope="col">{{ 'est.schedule' | t }}</th><th scope="col" class="num">{{ 'est.credits' | t }}</th></tr></thead>
+            <tbody>
+              @for (g of o.confirmed; track g.id) {
+                <tr>
+                  <td><span class="person">{{ g.subject.name }}<small>{{ g.subject.code }} · {{ 'est.group' | t: { code: g.groupCode } }}</small></span></td>
+                  <td>{{ g.professor?.name ?? ('est.tbd' | t) }}</td>
+                  <td>@for (m of g.meetings; track $index) { <span class="slot-chip">{{ day(m.weekday) }} {{ m.startsAt }}–{{ m.endsAt }}</span> }</td>
+                  <td class="num">{{ g.subject.credits }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    } @else if (o.blocked) {
+      <p class="error-state" role="alert">{{ o.blocked }} <a class="back-link" routerLink="/estudiante/matricula">{{ 'est.prog.backToStanding' | t }}</a></p>
+    } @else if (o.standing === 'nuevo') {
+      <div class="builder">
+        <div class="panel empty">
+          <strong>{{ 'est.en.autoTitle' | t }}</strong>
+          {{ 'est.en.autoBody' | t }}
+          @if (error(); as e) {
+            <p class="error-state" role="alert">{{ e }}</p>
+          }
+          <button type="button" class="btn btn--accent" [attr.aria-disabled]="confirming()" (click)="confirmAuto()">
+            {{ confirming() ? ('est.en.enrolling' | t) : ('est.en.autoConfirm' | t) }}
+          </button>
+        </div>
+      </div>
+    } @else {
+      @if (standing.value(); as st) {
+        <p class="summary">
+          <span><strong>{{ ('est.prog.' + st.standing + '.title') | t: { n: st.nextLevel } }}</strong> · {{ 'est.prog.levelLine' | t: { level: st.level, allowed: st.allowedLevel } }}</span>
+          <a routerLink="/estudiante/matricula">{{ 'est.prog.backToStanding' | t }}</a>
+        </p>
+      }
+
+      <div class="builder">
+        <div class="catalog">
+          <div class="catalog-head">
+            <p class="muted">{{ 'est.en.pick' | t }}</p>
+          </div>
+
+          @for (entry of levels(); track entry[0]) {
+            <section class="level" [attr.aria-labelledby]="'lvl-' + entry[0]">
+              <h2 [id]="'lvl-' + entry[0]">{{ 'est.semester' | t: { n: entry[0] } }}</h2>
+              @for (subject of entry[1]; track subject.id) {
+                <article class="subject" [class.has-choice]="!!chosen()[subject.id]" [class.is-lost]="subject.lost">
+                  <header>
+                    <h3>{{ subject.name }}@if (subject.lost) { <span class="lost-badge">{{ (o.standing === 'repite' ? 'est.prog.badge.obligatoria' : 'est.prog.badge.nivelacion') | t }}</span> }</h3>
+                    <span class="muted">{{ subject.code }} · {{ 'est.creditsCount' | t: { count: subject.credits } }}</span>
+                  </header>
+                  <div class="groups" role="radiogroup" [attr.aria-label]="'est.en.groupsOf' | t: { name: subject.name }">
+                    @for (g of subject.groups; track g.id) {
+                      <button
+                        type="button"
+                        role="radio"
+                        class="group"
+                        [attr.aria-checked]="isChosen(g)"
+                        [class.is-full]="g.seatsLeft === 0"
+                        [class.would-clash]="wouldClash(g)"
+                        [disabled]="g.seatsLeft === 0 && !isChosen(g)"
+                        (click)="toggle(g)"
+                        (mouseenter)="hovered.set(g)"
+                        (mouseleave)="hovered.set(null)"
+                        (focus)="hovered.set(g)"
+                        (blur)="hovered.set(null)"
+                      >
+                        <span class="g-top">
+                          <strong>{{ 'est.group' | t: { code: g.groupCode } }}</strong>
+                          <span class="radio" aria-hidden="true"></span>
+                        </span>
+                        <span class="g-prof">{{ g.professor?.name ?? ('est.profTbd' | t) }}</span>
+                        <span class="g-slots">
+                          @for (m of g.meetings; track $index) {
+                            <span>{{ day(m.weekday) }} {{ m.startsAt }}–{{ m.endsAt }}</span>
+                          }
+                        </span>
+                        <span class="g-foot">
+                          <span>{{ modalityLabel(g.modality) }}@if (g.meetings[0]?.room) { · {{ g.meetings[0].room }}}</span>
+                          <span class="seats" [class.low]="g.seatsLeft > 0 && g.seatsLeft <= 5">{{ g.seatsLeft === 0 ? ('est.en.noSeats' | t) : ('est.en.seats' | t: { count: g.seatsLeft }) }}</span>
+                        </span>
+                        @if (wouldClash(g) && !isChosen(g)) {
+                          <span class="g-warn">{{ 'est.en.wouldClash' | t }}</span>
+                        }
+                      </button>
+                    }
+                  </div>
+                </article>
+              }
+            </section>
+          } @empty {
+            <div class="empty panel"><strong>{{ 'est.en.noGroups' | t }}</strong>{{ 'est.en.noGroupsBody' | t }} <a class="back-link" routerLink="/estudiante/matricula">{{ 'est.prog.backToStanding' | t }}</a></div>
+          }
+        </div>
+
+        <aside class="preview" [attr.aria-label]="'est.en.preview' | t">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>{{ 'est.yourSchedule' | t }}</h2>
+                <p>{{ 'est.subjectCount' | t: { count: selected().length } }} · {{ 'est.creditsCount' | t: { count: credits() } }}</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <app-week-grid [blocks]="blocks()" [label]="'est.en.preview' | t" [emptyText]="'est.en.pickToSee' | t" />
+            </div>
+            @if (hoverClash(); as h) {
+              <p class="hover-note" role="status">{{ h }}</p>
+            }
+            @if (conflicts().problems.length || serverProblems().length || error()) {
+              <div class="problems" role="alert" tabindex="-1" #problemsBox>
+                <strong>{{ 'est.en.fixThis' | t }}</strong>
+                <ul>
+                  @for (p of conflicts().problems; track p) { <li>{{ p }}</li> }
+                  @for (p of serverProblems(); track p) { <li>{{ p }}</li> }
+                  @if (error(); as e) { <li>{{ e }}</li> }
+                </ul>
+                <p class="muted">{{ 'est.en.fixHint' | t }}</p>
+              </div>
+            } @else {
+              <span tabindex="-1" #problemsBox></span>
+            }
+            <div class="confirm-bar">
+              @if (standing.value(); as st) {
+                @if (st.standing === 'nivelacion' && st.extraAmount) {
+                  <p class="extra">{{ 'est.prog.extraLine' | t: { amount: cop(st.extraAmount) } }}</p>
+                }
+              }
+              @if (needText(); as need) { <p class="need" role="status">{{ need }}</p> }
+              <button
+                type="button"
+                class="btn btn--accent"
+                [attr.aria-disabled]="!selected().length || conflicts().problems.length > 0 || pendingLost().length > 0 || confirming()"
+                (click)="confirm()"
+              >
+                {{ confirming() ? ('est.en.enrolling' | t) : ('est.en.enroll' | t) }}
+              </button>
+              <p class="muted">{{ 'est.en.enrollNote' | t }}</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    }
+  } @else {
+    <div class="builder"><div class="skeleton-block" style="height: 30rem"></div><div class="skeleton-block" style="height: 30rem"></div></div>
+  }
+</section>

@@ -1,0 +1,251 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+main {
+  flex: 1;
+  outline: none;
+}
+
+.nav-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 240ms var(--ease),
+    border-color 240ms var(--ease);
+
+  :host(.is-scrolled) & {
+    border-bottom-color: var(--border);
+    background: rgb(var(--bg-rgb) / 0.8);
+    backdrop-filter: saturate(140%) blur(12px);
+  }
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  height: var(--nav-h);
+}
+
+.brand {
+  display: inline-flex;
+  border-radius: var(--radius-s);
+  text-decoration: none;
+}
+
+nav {
+  margin-right: auto;
+}
+
+.nav-links {
+  display: flex;
+  gap: 0.25rem;
+
+  a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-s);
+    font-size: 0.875rem;
+    color: var(--text-3);
+    text-decoration: none;
+    transition: color 160ms var(--ease);
+
+    // Underline grows from the left on hover.
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 0.35rem;
+      height: 1px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 280ms var(--ease);
+    }
+
+    &:hover {
+      color: var(--text);
+
+      &::after {
+        transform: scaleX(1);
+      }
+    }
+  }
+}
+
+.footer {
+  border-top: 1px solid var(--border);
+  padding-block: 2rem;
+  font-size: 0.875rem;
+  color: var(--text-3);
+
+  app-brand-mark {
+    margin-right: auto;
+  }
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+}
+
+// Mobile menu: a toggle that morphs into a close mark and a panel that drops
+// under the header. Desktop never shows either.
+.menu-toggle,
+.mobile-menu {
+  display: none;
+}
+
+.menu-toggle {
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -0.5rem;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--text);
+}
+
+.menu-icon {
+  position: relative;
+  display: block;
+  width: 1.125rem;
+  height: 0.75rem;
+
+  span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 320ms var(--ease);
+
+    &:first-child {
+      top: 0.125rem;
+    }
+
+    &:last-child {
+      bottom: 0.125rem;
+    }
+  }
+
+  :host(.menu-open) & span:first-child {
+    transform: translateY(0.1875rem) rotate(45deg);
+  }
+
+  :host(.menu-open) & span:last-child {
+    transform: translateY(-0.1875rem) rotate(-45deg);
+  }
+}
+
+.mobile-menu {
+  position: absolute;
+  inset: 100% 0 auto;
+  border-bottom: 1px solid var(--border);
+  background: rgb(var(--bg-rgb) / 0.96);
+  backdrop-filter: blur(12px);
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 420ms var(--ease);
+
+  :host(.menu-open) & {
+    clip-path: inset(0 0 0 0);
+  }
+
+  ul {
+    display: grid;
+    padding-block: 0.5rem 1rem;
+  }
+
+  li {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 300ms var(--ease),
+      transform 300ms var(--ease);
+
+    :host(.menu-open) & {
+      opacity: 1;
+      transform: none;
+      transition-delay: calc(80ms + var(--i) * 40ms);
+    }
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.0625rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .nav-links {
+    display: none;
+  }
+
+  .nav-inner {
+    gap: 0.75rem;
+  }
+
+  .menu-toggle {
+    display: grid;
+  }
+
+  .mobile-menu {
+    display: block;
+  }
+
+  // The header needs a solid ground while the menu is open.
+  :host(.menu-open) .nav-bar {
+    background: rgb(var(--bg-rgb) / 0.96);
+  }
+}
+
+// Language switch: two quiet hairline options, the current one filled.
+.lang {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+
+  button {
+    min-width: 2.25rem;
+    min-height: 1.75rem;
+    padding: 0 0.5rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-3);
+    transition:
+      background-color 160ms var(--ease),
+      color 160ms var(--ease);
+
+    &:hover {
+      color: var(--text);
+    }
+
+    &[aria-pressed='true'] {
+      background: rgb(var(--ink-rgb) / 0.1);
+      color: var(--text);
+    }
+  }
+}

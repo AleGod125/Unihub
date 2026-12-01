@@ -1,0 +1,91 @@
+<div class="cam" [attr.data-kind]="kind()" [attr.data-phase]="phase()">
+  <div class="cam-head">
+    <h3>{{ label() }}</h3>
+    @if (phase() === 'accepted') {
+      <span class="ok-chip">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="check" pathLength="1" d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        {{ 'adm.cam.done' | t }}
+      </span>
+    }
+  </div>
+
+  <!-- The stage keeps its aspect ratio in every phase so nothing jumps when the camera starts. -->
+  <div class="stage" #stage [class.is-live]="phase() === 'live'">
+    @if (phase() === 'live') {
+      <video #video class="feed" [class.mirrored]="isFace()" autoplay muted playsinline [attr.aria-label]="'adm.cam.preview' | t"></video>
+      <div class="guide" [class.oval]="isFace()" [class.is-ready]="ready()" [style]="frameStyle()" aria-hidden="true">
+        @if (!isFace()) {
+          <i class="mark tl"></i><i class="mark tr"></i><i class="mark bl"></i><i class="mark br"></i>
+        }
+        @if (!ready()) {
+          <span class="scan-line"></span>
+        }
+      </div>
+      @if (flash()) {
+        <div class="flash" aria-hidden="true"></div>
+      }
+      <p class="guide-text" [class.is-ready]="ready()">
+        @if (ready()) {
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        }
+        {{ (ready() ? 'adm.cam.readyHint' : isFace() ? 'adm.cam.faceHint' : 'adm.cam.docHint') | t }}
+      </p>
+    } @else if (previewUrl(); as url) {
+      <img class="shot" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" [src]="url" [alt]="label()" />
+    } @else {
+      <div class="placeholder" aria-hidden="true">
+        <div class="guide ghost" [class.oval]="isFace()" [style]="frameStyle()">
+          @if (isFace()) {
+            <svg class="silhouette" viewBox="0 0 100 128" aria-hidden="true"><path d="M50 10a28 28 0 0 1 28 28c0 14-8 24-16 30 22 7 36 22 38 48H0c2-26 16-41 38-48-8-6-16-16-16-30A28 28 0 0 1 50 10Z" /></svg>
+          } @else {
+            <svg class="silhouette" viewBox="0 0 160 101" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="157" height="98" rx="10" />
+              <circle cx="38" cy="50" r="18" />
+              <line x1="70" y1="36" x2="140" y2="36" />
+              <line x1="70" y1="50" x2="140" y2="50" />
+              <line x1="70" y1="64" x2="118" y2="64" />
+            </svg>
+            <i class="mark tl"></i><i class="mark tr"></i><i class="mark bl"></i><i class="mark br"></i>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (problem(); as p) {
+    <p class="problem" role="alert">{{ p }} <span class="muted">{{ 'adm.cam.useFile' | t }}</span></p>
+  }
+  @for (w of warnings(); track w) {
+    <p class="warn" role="status">{{ w }}</p>
+  }
+
+  <div class="actions">
+    @switch (phase()) {
+      @case ('idle') {
+        <button type="button" class="btn btn--accent" [attr.aria-disabled]="starting()" (click)="start()">{{ (starting() ? 'adm.cam.starting' : 'adm.cam.start') | t }}</button>
+        <label class="btn btn--ghost file-btn">
+          {{ 'adm.cam.upload' | t }}
+          <input type="file" accept="image/*" [attr.capture]="isFace() ? 'user' : 'environment'" (change)="picked($event)" />
+        </label>
+      }
+      @case ('live') {
+        <button #shutter type="button" class="btn btn--accent" (click)="take()">{{ 'adm.cam.take' | t }}</button>
+        @if (cameras().length > 1) {
+          <button type="button" class="btn btn--ghost" (click)="switchCamera()">{{ 'adm.cam.switch' | t }}</button>
+        }
+        <button type="button" class="btn btn--ghost" (click)="cancel()">{{ 'adm.cam.cancel' | t }}</button>
+      }
+      @case ('review') {
+        <button type="button" class="btn btn--accent" (click)="accept()">{{ 'adm.cam.use' | t }}</button>
+        <button type="button" class="btn btn--ghost" (click)="retake()">{{ 'adm.cam.retake' | t }}</button>
+      }
+      @case ('accepted') {
+        @if (file(); as f) {
+          <span class="file-meta">{{ f.name }} · {{ size(f.size) }}</span>
+        }
+        <button type="button" class="btn btn--ghost" (click)="retake()">{{ 'adm.cam.change' | t }}</button>
+      }
+    }
+  </div>
+  <p class="sr-only" aria-live="polite">{{ status() }}</p>
+</div>

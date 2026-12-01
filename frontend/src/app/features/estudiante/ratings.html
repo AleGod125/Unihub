@@ -1,0 +1,58 @@
+<section class="page" aria-labelledby="ratings-title">
+  <header class="page-header">
+    <div>
+      <h1 id="ratings-title">{{ 'nav.rateProfessors' | t }}</h1>
+      <p>{{ 'est.rt.lead' | t }}</p>
+    </div>
+  </header>
+  @if (error(); as e) { <p class="form-error" role="alert">{{ e }}</p> }
+
+  @if (pending.value(); as list) {
+    @if (list.length === 0) {
+      <div class="panel empty"><strong>{{ 'est.rt.none' | t }}</strong>{{ 'est.rt.noneBody' | t }}</div>
+    }
+    <div class="rate-grid">
+      @for (p of list; track key(p)) {
+        <article class="panel rate-card" [class.is-done]="sent().includes(key(p))">
+          <header>
+            <strong>{{ p.professor.name }}</strong>
+            <span class="muted">{{ p.period.code }} · {{ p.subjects.join(', ') }}</span>
+          </header>
+          @if (sent().includes(key(p))) {
+            <p class="success-line" role="status">{{ 'est.rt.thanks' | t }}</p>
+          } @else {
+            <div
+              class="star-input"
+              role="radiogroup"
+              tabindex="0"
+              [attr.aria-label]="'est.rt.ratingFor' | t: { name: p.professor.name }"
+              (keydown)="onKey($event, p)"
+              (mouseleave)="hover.set({})"
+            >
+              @for (n of [1, 2, 3, 4, 5]; track n) {
+                <button
+                  type="button"
+                  role="radio"
+                  tabindex="-1"
+                  [attr.aria-checked]="stars()[key(p)] === n"
+                  [attr.aria-label]="starLabel(n)"
+                  [class.on]="n <= (hover()[key(p)] || stars()[key(p)] || 0)"
+                  (mouseenter)="preview(p, n)"
+                  (click)="set(p, n)"
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.9 4 4.4.5-3.3 3 .9 4.4L8 11.2l-3.9 2.2.9-4.4-3.3-3 4.4-.5z" /></svg>
+                </button>
+              }
+            </div>
+            <p class="star-label muted">{{ labels[hover()[key(p)] || stars()[key(p)] || 0] || 'est.rt.pick' | t }}</p>
+            <button type="button" class="btn btn--accent btn--small" [attr.aria-disabled]="!stars()[key(p)] || busy() === key(p)" (click)="submit(p)">
+              {{ busy() === key(p) ? ('est.sending' | t) : ('est.rt.send' | t) }}
+            </button>
+          }
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="skeleton-block" style="height: 12rem"></div>
+  }
+</section>

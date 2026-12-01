@@ -1,0 +1,58 @@
+<section class="page" aria-labelledby="professors-title">
+  <header class="page-header">
+    <div>
+      <h1 id="professors-title">{{ 'nav.professors' | t }}</h1>
+      <p>{{ 'acad.profsLead' | t }}</p>
+    </div>
+    <label class="field" style="width: min(18rem, 100%)">
+      <span class="visually-hidden">{{ 'acad.profsSearchLabel' | t }}</span>
+      <input class="input" type="search" [attr.placeholder]="'acad.profsSearchPlaceholder' | t" [value]="query()" (input)="query.set($any($event.target).value)" />
+    </label>
+  </header>
+
+  @if (rows.error()) {
+    <p class="error-state" role="alert">{{ 'acad.profsError' | t }}</p>
+  } @else {
+    @if (contact.error(); as e) {
+      <p class="form-error" role="alert">{{ e }}</p>
+    }
+    <section class="panel">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'acad.col.professor' | t }}</th>
+              <th scope="col">{{ 'acad.col.degree' | t }}</th>
+              <th scope="col">{{ 'acad.col.subjects' | t }}</th>
+              <th scope="col" class="num">{{ 'acad.col.groups' | t }}</th>
+              <th scope="col" class="num">{{ 'acad.col.students' | t }}</th>
+              <th scope="col" class="num">{{ 'acad.col.hours' | t }}</th>
+              <th scope="col">{{ 'acad.col.rating' | t }}</th>
+              <th scope="col"><span class="visually-hidden">{{ 'acad.col.actions' | t }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of rows.value() ?? []; track p.id) {
+              <tr>
+                <td><span class="person"><a [routerLink]="[base, 'profesores', p.id]">{{ p.name }}</a><small>{{ p.email }}</small></span></td>
+                <td class="muted">{{ 'acad.degree.' + p.degree | t }}</td>
+                <td class="clip">{{ p.subjects.join(', ') || '—' }}</td>
+                <td class="num">{{ p.sections }}</td>
+                <td class="num">{{ int(p.students) }}</td>
+                <td class="num">{{ p.weeklyHours }}</td>
+                <td><app-stars [rating]="p.rating" /></td>
+                <td class="num"><app-contact-actions [userId]="p.userId" [name]="p.name" [base]="base" /></td>
+              </tr>
+            } @empty {
+              @if (rows.isLoading()) {
+                <tr><td colspan="8"><div class="skeleton-block" style="height: 2rem"></div></td></tr>
+              } @else {
+                <tr><td colspan="8" class="muted">{{ 'acad.profsEmpty' | t }}</td></tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</section>

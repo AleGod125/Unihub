@@ -1,0 +1,88 @@
+<section class="page" aria-labelledby="courses-title">
+  <header class="page-header">
+    <div>
+      <h1 id="courses-title">{{ 'nav.myCourses' | t }}</h1>
+      @if (data.value(); as d) {
+        <p>{{ 'est.period' | t: { code: d.period?.code ?? '' } }} · {{ 'est.courseCount' | t: { count: d.courses.length } }} · {{ 'est.creditsCount' | t: { count: credits() } }}</p>
+      }
+    </div>
+  </header>
+
+  @if (contact.error(); as e) {
+    <p class="form-error" role="alert">{{ e }}</p>
+  }
+
+  @if (data.error()) {
+    <p class="error-state" role="alert">{{ 'est.mc.loadError' | t }}</p>
+  } @else if (data.value(); as d) {
+    @if (d.courses.length === 0) {
+      <section class="panel">
+        <div class="empty">
+          <strong>{{ 'est.mc.empty' | t }}</strong>
+          @if (d.enrollmentOpen) {
+            {{ 'est.mc.emptyOpen' | t }}<a routerLink="/estudiante/matricula">{{ 'nav.enrollment' | t }}</a>.
+          } @else {
+            {{ 'est.mc.emptyClosed' | t }}
+          }
+        </div>
+      </section>
+    } @else {
+      <section class="panel" [attr.aria-label]="'est.mc.panel' | t">
+        <div class="table-wrap">
+          <table class="data-table">
+            <caption class="visually-hidden">{{ 'est.mc.caption' | t: { code: d.period?.code ?? '' } }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'est.course' | t }}</th>
+                <th scope="col">{{ 'est.professor' | t }}</th>
+                <th scope="col">{{ 'est.schedule' | t }}</th>
+                <th scope="col">{{ 'est.toSubmit' | t }}</th>
+                <th scope="col" class="num">{{ 'est.average' | t }}</th>
+                <th scope="col" class="num">{{ 'est.attendance' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of rows(); track r.course.sectionId) {
+                <tr>
+                  <td>
+                    <span class="person">
+                      <a [routerLink]="['/estudiante/asignaturas', r.course.sectionId]">{{ r.course.subject }}</a>
+                      <small>{{ r.course.code }} · {{ 'est.group' | t: { code: r.course.groupCode } }} · {{ 'est.creditsCount' | t: { count: r.course.credits } }}</small>
+                    </span>
+                  </td>
+                  <td>
+                    <span class="row-actions">
+                      <span class="person">{{ r.course.professor?.name ?? ('est.tbd' | t) }}</span>
+                      <app-contact-actions [userId]="r.course.professor?.userId" [name]="r.course.professor?.name" base="/estudiante" />
+                    </span>
+                  </td>
+                  <td>
+                    @for (s of r.slots; track $index) {
+                      <span class="slot-chip">{{ day(s.weekday) }} {{ s.startsAt }}–{{ s.endsAt }}@if (s.room) { · {{ s.room }} }</span>
+                    } @empty {
+                      <span class="muted">{{ 'est.mc.noSchedule' | t }}</span>
+                    }
+                  </td>
+                  <td class="nowrap">
+                    @if (r.pending > 0) {
+                      <span class="person">{{ 'est.mc.pending' | t: { count: r.pending } }}<small>{{ due(r.next) }}</small></span>
+                    } @else {
+                      <span class="muted">{{ 'est.mc.upToDate' | t }}</span>
+                    }
+                    @if (r.meeting; as m) {
+                      <small class="live-hint">{{ 'est.mc.meeting' | t: { when: when(m.startsAt) } }}</small>
+                    }
+                  </td>
+                  <td class="num">{{ grade(r.course.average) }}</td>
+                  <td class="num">{{ pct(r.course.attendanceRate) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  } @else {
+    <div class="skeleton-block" style="height: 14rem" aria-hidden="true"></div>
+  }
+</section>

@@ -1,0 +1,91 @@
+<section class="page" aria-labelledby="grades-title">
+  <header class="page-header">
+    <div>
+      <h1 id="grades-title">{{ 'bol.title' | t }}</h1>
+      <p>{{ 'bol.lead' | t }}</p>
+    </div>
+  </header>
+
+  @if (data.error() && !report()) {
+    <p class="error-state" role="alert">{{ 'bol.loadError' | t }}</p>
+  } @else if (report(); as d) {
+    <div class="filters">
+      <label class="field">
+        <span>{{ 'bol.program' | t }}</span>
+        <select class="select"><option>{{ d.programName }}</option></select>
+      </label>
+      <label class="field">
+        <span>{{ 'bol.period' | t }}</span>
+        <select class="select" (change)="periodId.set($any($event.target).value)">
+          <option value="" [selected]="!periodId()">{{ 'bol.allPeriods' | t }}</option>
+          @for (p of d.periods; track p.id) {
+            <option [value]="p.id" [selected]="p.id === periodId()">{{ p.code }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <section class="kpi panel" aria-labelledby="avg-title">
+      <h2 id="avg-title">{{ (filtered() ? 'bol.periodAvg' : 'bol.cumulative') | t }}</h2>
+      <p class="kpi-value">{{ grade(average()) }}@if (average() !== null) { <small>{{ 'bol.avgScale' | t }}</small> }</p>
+      <p class="kpi-note">{{ average() === null ? ('bol.avgNone' | t) : (filtered() ? ('bol.avgNotePeriod' | t) : ('bol.avgNoteAll' | t)) }}</p>
+    </section>
+
+    <div class="cards">
+      @for (c of d.subjects; track c.enrollmentId) {
+        <article class="panel card" [attr.aria-labelledby]="'s-' + c.enrollmentId">
+          <header class="card-head">
+            <div class="who">
+              <h2 id="s-{{ c.enrollmentId }}">
+                @if (c.period.isCurrent) {
+                  <a [routerLink]="['/estudiante/asignaturas', c.sectionId]">{{ c.subject.name }}</a>
+                } @else {
+                  {{ c.subject.name }}
+                }
+              </h2>
+              <p>{{ c.professor?.name ?? ('bol.noProfessor' | t) }}</p>
+              <p class="muted">{{ 'bol.periodLine' | t: { code: c.period.code } }} · {{ 'bol.credits' | t: { count: c.subject.credits } }}</p>
+            </div>
+            <div class="meta">
+              <span class="badge" [attr.data-state]="c.status">{{ (c.status === 'finalizada' ? 'bol.finished' : 'bol.inProgress') | t }}</span>
+              <span class="absences">{{ 'bol.absences' | t: { count: c.absences } }}</span>
+            </div>
+          </header>
+
+          @if (c.assessments.length) {
+            <div class="table-wrap">
+              <table>
+                <caption class="visually-hidden">{{ 'bol.tableCaption' | t: { subject: c.subject.name } }}</caption>
+                <thead>
+                  <tr><th scope="col">{{ 'bol.evaluation' | t }}</th><th scope="col" class="num">{{ 'bol.weight' | t }}</th><th scope="col" class="num">{{ 'bol.score' | t }}</th></tr>
+                </thead>
+                <tbody>
+                  @for (a of c.assessments; track a.id) {
+                    <tr><th scope="row">{{ a.name }}</th><td class="num">{{ weight(a.weight) }}</td><td class="num">{{ grade(a.score) }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="no-table">{{ 'bol.noAssessments' | t }}</p>
+          }
+
+          <footer class="card-foot">
+            @if (c.observation) {
+              <p class="observation"><strong>{{ 'bol.observation' | t }}:</strong> {{ c.observation }}</p>
+            }
+            <p class="total" [attr.data-outcome]="outcome(c)">
+              <span>{{ (c.finalGrade !== null ? 'bol.final' : 'bol.accumulated') | t }}</span>
+              <strong>{{ c.accumulated === null ? ('bol.accumulatedNone' | t) : grade(c.accumulated) }}</strong>
+              <em>{{ (outcome(c) === 'passed' ? 'bol.passed' : outcome(c) === 'failed' ? 'bol.failed' : 'bol.inProgress') | t }}</em>
+            </p>
+          </footer>
+        </article>
+      } @empty {
+        <p class="empty-note">{{ 'bol.empty' | t }}</p>
+      }
+    </div>
+  } @else {
+    <div class="skeleton-block" style="height: 16rem"></div>
+  }
+</section>

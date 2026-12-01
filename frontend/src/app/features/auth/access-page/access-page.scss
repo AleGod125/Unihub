@@ -1,0 +1,248 @@
+:host {
+  display: block;
+}
+
+.access {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1.5rem;
+  min-height: calc(100dvh - var(--nav-h) - 6rem);
+  padding: 4rem 1.5rem;
+  overflow: hidden;
+}
+
+// Ambient light breathing behind the card.
+.glow {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: min(48rem, 140vw);
+  aspect-ratio: 1.6;
+  background: radial-gradient(45% 50% at 50% 50%, rgb(var(--accent-rgb) / 0.18), transparent 70%);
+  transform: translate(-50%, -50%);
+  animation: breathe 9s var(--ease-inout) infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes breathe {
+  to {
+    transform: translate(-50%, -50%) scale(1.12);
+    opacity: 0.7;
+  }
+}
+
+.card {
+  position: relative;
+  width: min(100%, 26rem);
+  padding: 2.5rem 2rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--bg-raised), rgb(var(--bg-raised-rgb) / 0.92));
+  box-shadow: 0 40px 80px -40px rgb(var(--shadow-rgb) / 0.9);
+  animation: card-in 800ms var(--ease) both;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+    filter: blur(6px);
+  }
+}
+
+.pane {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+
+  > * {
+    animation: rise 600ms var(--ease) both;
+  }
+
+  > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  > :nth-child(3) {
+    animation-delay: 140ms;
+  }
+
+  > :nth-child(4) {
+    animation-delay: 200ms;
+  }
+
+  > :nth-child(5) {
+    animation-delay: 260ms;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.mark {
+  margin-bottom: 0.25rem;
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  outline: none;
+}
+
+.intro {
+  color: var(--text-2);
+  text-wrap: pretty;
+
+  strong {
+    font-weight: 600;
+    color: var(--text);
+    word-break: break-all;
+  }
+}
+
+.form {
+  display: grid;
+  gap: 0.625rem;
+  width: 100%;
+  margin-top: 0.75rem;
+  text-align: left;
+}
+
+.label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.card.is-shaking {
+  animation: shake 380ms var(--ease-inout);
+}
+
+@keyframes shake {
+  20% {
+    transform: translateX(-6px);
+  }
+  45% {
+    transform: translateX(5px);
+  }
+  70% {
+    transform: translateX(-3px);
+  }
+}
+
+input {
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-s);
+  background: var(--bg);
+  font-size: 1rem;
+  color: var(--text);
+  caret-color: var(--accent-bright);
+  transition:
+    border-color 160ms var(--ease),
+    box-shadow 240ms var(--ease);
+
+  &::placeholder {
+    color: var(--text-3);
+  }
+
+  &:hover {
+    border-color: rgb(var(--ink-rgb) / 0.24);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / 0.2);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+}
+
+.hint {
+  margin-top: -0.25rem;
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+.link {
+  justify-self: center;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  font-size: 0.875rem;
+  color: var(--text-3);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+
+  &:hover {
+    color: var(--text);
+  }
+}
+
+.message {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--danger);
+  animation: rise 300ms var(--ease) both;
+}
+
+.submit {
+  margin-top: 0.5rem;
+}
+
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 1.5px solid rgb(var(--bg-rgb) / 0.25);
+  border-top-color: var(--bg);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+.back {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+  color: var(--text-3);
+  text-decoration: none;
+  transition: color 160ms var(--ease);
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 240ms var(--ease);
+  }
+
+  &:hover {
+    color: var(--text);
+
+    svg {
+      transform: translateX(-2px);
+    }
+  }
+}

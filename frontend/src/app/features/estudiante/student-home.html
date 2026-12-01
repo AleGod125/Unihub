@@ -1,0 +1,149 @@
+<section class="page" aria-labelledby="home-title">
+  @if (data.error()) {
+    <p class="error-state" role="alert">{{ 'est.home.loadError' | t }}</p>
+  } @else if (data.value(); as d) {
+    <header class="page-header">
+      <div>
+        <h1 id="home-title">{{ 'est.home.greeting' | t: { name: firstName() } }}</h1>
+        <p>@if (d.period) { {{ 'est.period' | t: { code: d.period.code } }} · }{{ 'est.courseCount' | t: { count: d.courses.length } }} · {{ todayLine() }}</p>
+      </div>
+    </header>
+
+    @if (d.enrollmentOpen; as e) {
+      <a class="callout" routerLink="/estudiante/matricula">
+        <span class="callout-dot" aria-hidden="true"></span>
+        <span class="callout-text">
+          <strong>{{ 'est.home.enrollOpen' | t: { code: e.code } }}</strong>
+          <span>{{ 'est.home.enrollOpenBody' | t }}</span>
+        </span>
+        <span class="btn btn--accent btn--small">{{ 'est.home.enrollCta' | t }}</span>
+      </a>
+    }
+
+    @if (d.alerts.length) {
+      <section class="panel alert-panel" aria-labelledby="alerts-title">
+        <div class="panel-header">
+          <div><h2 id="alerts-title">{{ 'est.home.alertsTitle' | t }}</h2><p>{{ 'est.home.alertsLead' | t }}</p></div>
+        </div>
+        <div class="panel-body"><app-alert-reasons [reasons]="d.alerts" /></div>
+      </section>
+    }
+
+    <div class="kpi-grid">
+      <a class="stat stat-link" routerLink="/estudiante/cursos">
+        <p class="label">{{ 'est.toSubmit' | t }}</p>
+        <p class="value">{{ d.pendingActivities.length }}</p>
+        <p class="hint">
+          @if (nextDue(); as n) { {{ n.subject }} · {{ due(n.dueAt) }} } @else { {{ 'est.upToDate' | t }} }
+        </p>
+      </a>
+      <div class="stat">
+        <p class="label">{{ 'est.home.semesterAverage' | t }}</p>
+        <p class="value" [class.fail]="d.semesterAverage !== null && d.semesterAverage < d.passingGrade">{{ grade(d.semesterAverage) }}<span class="unit">{{ 'est.home.scale' | t }}</span></p>
+        <p class="hint">{{ 'est.home.averageNote' | t }}</p>
+      </div>
+      <div class="stat">
+        <p class="label">{{ 'est.attendance' | t }}</p>
+        <p class="value">{{ pct(d.attendanceRate) }}</p>
+      </div>
+    </div>
+
+    <div class="home-grid">
+      <section class="panel timeline area-schedule" aria-labelledby="schedule-title">
+        <div class="panel-header">
+          <div><h2 id="schedule-title">{{ 'est.yourSchedule' | t }}</h2><p>{{ scheduleView() === 'diario' ? todayLabel() : ('est.home.fullWeek' | t) }}</p></div>
+          <div class="seg compact" role="tablist" [attr.aria-label]="'est.home.viewLabel' | t">
+            <button type="button" role="tab" [attr.aria-selected]="scheduleView() === 'diario'" (click)="scheduleView.set('diario')">{{ 'est.home.daily' | t }}</button>
+            <button type="button" role="tab" [attr.aria-selected]="scheduleView() === 'semanal'" (click)="scheduleView.set('semanal')">{{ 'est.home.weekly' | t }}</button>
+          </div>
+        </div>
+        @if (scheduleView() === 'diario') {
+          <ol>
+            @for (item of todayAgenda(); track item.time + item.title) {
+              <li>
+                <span class="when">
+                  <strong>{{ item.time }}</strong>
+                  @if (item.endTime) { <small>–{{ item.endTime }}</small> }
+                </span>
+                <span class="what">
+                  <a [routerLink]="item.link">{{ item.title }}<small>{{ item.detail }}</small></a>
+                  @if (item.joinUrl) { <a class="btn btn--ghost btn--small" [href]="item.joinUrl" target="_blank" rel="noopener noreferrer">{{ 'est.joinMe' | t }}</a> }
+                </span>
+              </li>
+            } @empty {
+              <li class="muted">{{ 'est.home.noClassesDot' | t }}</li>
+            }
+          </ol>
+        } @else {
+          <div class="panel-body"><app-week-grid [blocks]="blocks()" [label]="'est.yourSchedule' | t" [emptyText]="'est.home.emptyWeek' | t" /></div>
+        }
+      </section>
+
+      <div class="side-col">
+        <section class="panel" aria-labelledby="due-title">
+          <div class="panel-header">
+            <h2 id="due-title">{{ 'est.toSubmit' | t }}</h2>
+            <a class="more" routerLink="/estudiante/cursos">{{ 'est.home.seeCourses' | t }}</a>
+          </div>
+          @if (liveNow().length) {
+            <p class="group-label group-label--live"><span class="live-dot" aria-hidden="true"></span>{{ 'est.live.label' | t }}</p>
+            <ul class="queue">
+              @for (m of liveNow(); track m.id) {
+                <li>
+                  <a [routerLink]="m.joinUrl">{{ m.subject }}<small>{{ m.hostName ? ('est.live.by' | t: { name: m.hostName }) : m.title }}</small></a>
+                  <a class="btn btn--light btn--small" [routerLink]="m.joinUrl">{{ 'common.join' | t }}</a>
+                </li>
+              }
+            </ul>
+          }
+          @for (g of dueGroups(); track g.key) {
+            <p class="group-label">{{ g.key | t }}</p>
+            <ul class="queue">
+              @for (a of g.items; track a.id) {
+                <li>
+                  <a [routerLink]="['/estudiante/asignaturas', a.sectionId, 'actividades', a.id]">{{ a.title }}<small>{{ a.subject }}</small></a>
+                  <small [class.urgent]="urgent(a.dueAt)">{{ due(a.dueAt) }}</small>
+                </li>
+              }
+            </ul>
+          } @empty {
+            @if (!liveNow().length) {
+              <p class="queue-empty">{{ 'est.home.caughtUp' | t }}</p>
+            }
+          }
+        </section>
+
+        <section class="panel" aria-labelledby="due-calendar-title">
+          <div class="panel-header"><h2 id="due-calendar-title">{{ 'est.home.dueDates' | t }}</h2></div>
+          <div class="panel-body"><app-due-calendar [items]="dueItems()" [emptyText]="'est.home.dueCalEmpty' | t" /></div>
+        </section>
+      </div>
+      <section class="panel area-courses" aria-labelledby="courses-title">
+        <div class="panel-header">
+          <h2 id="courses-title">{{ 'nav.myCourses' | t }}</h2>
+          <span class="row-actions">
+            @if (d.pendingRatings > 0) {
+              <a class="btn btn--ghost btn--small" routerLink="/estudiante/valoraciones">{{ 'est.home.rate' | t: { count: d.pendingRatings } }}</a>
+            }
+            <a class="more" routerLink="/estudiante/cursos">{{ 'common.seeAll' | t }}</a>
+          </span>
+        </div>
+        <ul class="course-list">
+          @for (c of d.courses.slice(0, 6); track c.sectionId) {
+            <li>
+              <a [routerLink]="['/estudiante/asignaturas', c.sectionId]">{{ c.subject }}<small>{{ 'est.group' | t: { code: c.groupCode } }} · {{ c.professor?.name ?? ('est.profTbd' | t) }}</small></a>
+              <span class="figure"><strong [class.fail]="c.average !== null && c.average < d.passingGrade">{{ grade(c.average) }}</strong><small>{{ 'est.average' | t }}</small></span>
+            </li>
+          } @empty {
+            <li class="muted">{{ 'est.home.noCourses' | t }}</li>
+          }
+        </ul>
+      </section>
+    </div>
+
+  } @else {
+    <div class="skeleton-block" style="height: 3rem; width: 40%"></div>
+    <div class="kpi-grid">@for (n of [1, 2, 3]; track n) { <div class="skeleton-block" style="height: 7rem"></div> }</div>
+    <div class="skeleton-block" style="height: 24rem"></div>
+  }
+</section>

@@ -1,0 +1,375 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.cam {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cam-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  h3 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+}
+
+.ok-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(var(--success-rgb) / 0.14);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--success);
+  animation: chip-in 280ms var(--ease) both;
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .check {
+    stroke-dasharray: 1;
+    animation: draw-check 420ms var(--ease) 80ms both;
+  }
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes draw-check {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+// Documents are landscape, faces portrait; both fill the width on a phone and cap on a desktop.
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 40rem;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  aspect-ratio: 4 / 3;
+  transition: border-color 160ms var(--ease);
+
+  &.is-live {
+    border-color: rgb(var(--accent-bright-rgb) / 0.6);
+  }
+}
+
+[data-kind='face'] .stage {
+  max-width: 24rem;
+  aspect-ratio: 3 / 4;
+}
+
+.feed,
+.shot,
+.placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.feed {
+  object-fit: cover;
+
+  &.mirrored {
+    transform: scaleX(-1);
+  }
+}
+
+.shot {
+  object-fit: contain;
+  animation: fade-in 220ms var(--ease);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.guide {
+  position: absolute;
+  overflow: hidden;
+  border: 2px solid rgb(255 255 255 / 0.9);
+  border-radius: 14px;
+  // Everything outside the frame is dimmed; the stage clips the shadow.
+  box-shadow: 0 0 0 100vmax rgb(var(--bg-rgb) / 0.55);
+  pointer-events: none;
+  transition:
+    border-color 220ms var(--ease),
+    box-shadow 220ms var(--ease);
+  animation: guide-in 260ms var(--ease) both;
+
+  &.oval {
+    border-radius: 50%;
+  }
+
+  &.ghost {
+    overflow: visible;
+    border-color: rgb(var(--ink-rgb) / 0.25);
+    border-style: dashed;
+    box-shadow: none;
+    animation:
+      guide-in 260ms var(--ease) both,
+      breathe 2.6s var(--ease-inout) 400ms infinite;
+  }
+
+  &.is-ready {
+    border-color: var(--success);
+    border-style: solid;
+    box-shadow:
+      0 0 0 100vmax rgb(var(--bg-rgb) / 0.55),
+      0 0 0 4px rgb(var(--success-rgb) / 0.22);
+  }
+}
+
+@keyframes guide-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    border-color: rgb(var(--ink-rgb) / 0.4);
+    transform: scale(1.015);
+  }
+}
+
+// A thin line sweeping the guide top-to-bottom while live and not yet "ready": a scanning cue.
+.scan-line {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--accent-bright), transparent);
+  animation: scan 1.8s var(--ease-inout) infinite;
+}
+
+@keyframes scan {
+  0% {
+    top: 8%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 88%;
+    opacity: 0;
+  }
+}
+
+.mark {
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0 solid var(--accent-bright);
+  transition: border-color 220ms var(--ease);
+
+  &.tl { top: -2px; left: -2px; border-width: 4px 0 0 4px; border-top-left-radius: 14px; }
+  &.tr { top: -2px; right: -2px; border-width: 4px 4px 0 0; border-top-right-radius: 14px; }
+  &.bl { bottom: -2px; left: -2px; border-width: 0 0 4px 4px; border-bottom-left-radius: 14px; }
+  &.br { right: -2px; bottom: -2px; border-width: 0 4px 4px 0; border-bottom-right-radius: 14px; }
+}
+
+.ghost .mark {
+  border-color: rgb(var(--ink-rgb) / 0.35);
+}
+
+.is-ready .mark {
+  border-color: var(--success);
+}
+
+// A simple pictogram inside the idle guide: a card with a photo+lines, or a head-and-shoulders silhouette.
+.silhouette {
+  position: absolute;
+  inset: 18%;
+  width: 64%;
+  height: 64%;
+  margin: auto;
+  fill: none;
+  stroke: rgb(var(--ink-rgb) / 0.22);
+  stroke-width: 3;
+  stroke-linecap: round;
+
+  rect,
+  path {
+    fill: rgb(var(--ink-rgb) / 0.05);
+  }
+
+  circle {
+    fill: none;
+  }
+}
+
+.flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  animation: flash 260ms ease-out;
+  pointer-events: none;
+}
+
+@keyframes flash {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.guide-text {
+  position: absolute;
+  top: 0.375rem;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: calc(100% - 1rem);
+  overflow: hidden;
+  padding: 0.1875rem 0.625rem;
+  border-radius: 999px;
+  background: rgb(var(--bg-rgb) / 0.75);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: #fff;
+  text-align: center;
+  transform: translateX(-50%);
+  transition:
+    background-color 220ms var(--ease),
+    color 220ms var(--ease);
+
+  svg {
+    width: 0.8125rem;
+    height: 0.8125rem;
+    flex: none;
+  }
+
+  &.is-ready {
+    background: var(--success);
+    color: #fff;
+    animation: ready-pop 320ms var(--ease);
+  }
+}
+
+@keyframes ready-pop {
+  from {
+    transform: translateX(-50%) scale(0.9);
+  }
+}
+
+.problem,
+.warn {
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-s);
+  font-size: 0.8125rem;
+}
+
+.problem {
+  background: rgb(var(--danger-rgb) / 0.1);
+  color: var(--text);
+}
+
+.warn {
+  background: rgb(var(--accent-rgb) / 0.14);
+  color: var(--text);
+}
+
+.muted,
+.file-meta {
+  color: var(--text-2);
+}
+
+.file-meta {
+  font-size: 0.8125rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.file-btn {
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .guide,
+  .guide-text,
+  .mark {
+    transition: none;
+  }
+
+  .guide,
+  .guide.ghost,
+  .shot,
+  .ok-chip,
+  .guide-text.is-ready {
+    animation: none;
+  }
+
+  .scan-line,
+  .flash {
+    display: none;
+  }
+
+  .check {
+    stroke-dashoffset: 0;
+  }
+}

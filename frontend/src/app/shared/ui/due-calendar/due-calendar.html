@@ -1,0 +1,43 @@
+<div class="due-calendar">
+  <div class="due-calendar-nav">
+    <button type="button" class="icon-btn" [attr.aria-label]="'ui.prevMonth' | t" (click)="prevMonth()">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5.5 8l4.5 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </button>
+    <strong>{{ monthLabel() }}</strong>
+    <button type="button" class="icon-btn" [attr.aria-label]="'ui.nextMonth' | t" (click)="nextMonth()">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l4.5 5L6 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </button>
+  </div>
+
+  <div class="due-calendar-grid" role="table">
+    <div class="due-calendar-row due-calendar-head" role="row">
+      @for (d of dayLabels(); track d) {
+        <span role="columnheader">{{ d }}</span>
+      }
+    </div>
+    @for (week of weeks(); track $index) {
+      <div class="due-calendar-row" role="row">
+        @for (cell of week; track cell.iso) {
+          <span
+            role="cell"
+            class="due-calendar-cell"
+            [class.is-today]="cell.iso === today"
+            [class.is-out]="!cell.inMonth"
+            [attr.title]="labelsFor(cell.iso).join(', ') || null"
+            [attr.tabindex]="labelsFor(cell.iso).length ? 0 : null"
+            [attr.aria-label]="labelsFor(cell.iso).length ? cell.day + ': ' + labelsFor(cell.iso).join(', ') : null"
+          >
+            <span class="day-num">{{ cell.day }}</span>
+            @if (labelsFor(cell.iso).length) {
+              <span class="due-dot" aria-hidden="true"></span>
+            }
+          </span>
+        }
+      </div>
+    }
+  </div>
+
+  @if (!items().length) {
+    <p class="muted small">{{ emptyText() ?? ('ui.dueEmpty' | t) }}</p>
+  }
+</div>

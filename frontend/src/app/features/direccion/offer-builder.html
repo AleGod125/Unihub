@@ -1,0 +1,232 @@
+<section class="page" aria-labelledby="offer-title">
+  <header class="page-header">
+    <div>
+      <h1 id="offer-title">{{ 'rect.of.title' | t }}</h1>
+      <p>
+        @if (offer.value(); as o) {
+          {{ o.program.name }} · {{ o.period.code }}
+          @if (o.period.enrollmentOpen) {
+            · <span class="status" data-status="active">{{ 'rect.of.enrollmentOpen' | t }}</span>
+          }
+        } @else {
+          {{ 'rect.of.lead' | t }}
+        }
+      </p>
+    </div>
+    @if (editablePeriods().length > 1) {
+      <div class="seg" role="tablist" [attr.aria-label]="'rect.periods.term' | t">
+        @for (p of editablePeriods(); track p.code) {
+          <button type="button" role="tab" [attr.aria-selected]="activePeriod() === p.code" (click)="selectPeriod(p.code)">{{ p.code }}</button>
+        }
+      </div>
+    }
+  </header>
+
+  @if (!programId()) {
+    <p class="error-state" role="alert">{{ 'rect.of.noProgram' | t }}</p>
+  } @else if (offer.error()) {
+    <p class="error-state" role="alert">{{ 'rect.of.loadError' | t }}</p>
+  } @else if (offer.value(); as o) {
+    @if (notice(); as n) {
+      <p class="success-line" role="status">{{ n }}</p>
+    }
+    @if (error(); as e) {
+      <p class="form-error" role="alert">{{ e }}</p>
+    }
+
+    <div class="offer">
+      <nav class="levels panel" [attr.aria-label]="'rect.of.curriculumSemesters' | t">
+        <p class="levels-title">{{ 'rect.col.semesters' | t }}</p>
+        @for (l of levels(); track l) {
+          <button type="button" [class.is-active]="activeLevel() === l" [attr.aria-pressed]="activeLevel() === l" (click)="level.set(l); draft.set(null)">
+            <span>{{ 'rect.of.levelN' | t: { n: l } }}</span>
+          </button>
+        }
+      </nav>
+
+      <div class="offer-main">
+        <section class="panel" aria-labelledby="level-title">
+          <div class="panel-header">
+            <div>
+              <h2 id="level-title">{{ 'rect.of.levelN' | t: { n: activeLevel() } }}</h2>
+              <p>{{ 'rect.of.counts' | t: { subjects: levelSubjects().length, groups: levelSections().length } }}</p>
+            </div>
+            <div class="row-actions head-actions">
+              <div class="seg compact" role="tablist" [attr.aria-label]="'rect.of.view' | t">
+                <button type="button" role="tab" [attr.aria-selected]="view() === 'lista'" (click)="view.set('lista')">{{ 'rect.of.groups' | t }}</button>
+                <button type="button" role="tab" [attr.aria-selected]="view() === 'horario'" (click)="view.set('horario')">{{ 'rect.of.cohortSchedule' | t }}</button>
+              </div>
+              @if (o.canManage && o.period.editable) {
+                <button type="button" class="btn btn--light btn--small" [attr.aria-expanded]="!!draft()" (click)="draft() ? draft.set(null) : newGroup()">
+                  {{ (draft() ? 'common.close' : 'rect.of.newGroup') | t }}
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (draft(); as d) {
+            <form class="inline-panel group-form" (submit)="$event.preventDefault(); save()">
+              <div class="form-row">
+                <label class="field" style="flex: 2 1 16rem">
+                  <span>{{ 'rect.pd.subject' | t }}</span>
+                  <select class="select" [disabled]="!!d.id" [ngModel]="d.subjectId" (ngModelChange)="patchDraft({ subjectId: $event })" name="subject">
+                    @for (s of levelSubjects(); track s.subjectId) {
+                      <option [value]="s.subjectId">{{ s.name }} · {{ 'rect.of.creditsShort' | t: { count: s.credits } }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="field" style="flex: 2 1 14rem">
+                  <span>{{ 'rect.professor' | t }}</span>
+                  <select class="select" [ngModel]="d.professorId" (ngModelChange)="patchDraft({ professorId: $event })" name="professor">
+                    <option value="">{{ 'rect.of.unassignedYet' | t }}</option>
+                    @for (p of o.professors; track p.id) {
+                      <option [value]="p.id">{{ p.name }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="field" style="width: 7rem">
+                  <span>{{ 'rect.of.capacity' | t }}</span>
+                  <input class="input" type="number" min="1" max="500" name="capacity" [ngModel]="d.capacity" (ngModelChange)="patchDraft({ capacity: $event })" />
+                </label>
+                <div class="field">
+                  <span>{{ 'rect.prog.modality' | t }}</span>
+                  <div class="seg compact" role="radiogroup" [attr.aria-label]="'rect.prog.modality' | t">
+                    @for (m of ['presencial', 'hibrida', 'virtual']; track m) {
+                      <button type="button" role="radio" [attr.aria-checked]="d.modality === m" [attr.aria-selected]="d.modality === m" (click)="patchDraft({ modality: m })">{{ modality[m] | t }}</button>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <fieldset class="slots">
+                <legend>{{ 'rect.of.weeklySlots' | t }}</legend>
+                @for (m of d.meetings; track $index; let i = $index) {
+                  <div class="slot-row">
+                    <select class="select" [ngModel]="m.weekday" (ngModelChange)="patchMeeting(i, { weekday: +$event })" [name]="'day' + i" [attr.aria-label]="'rect.of.day' | t">
+                      @for (w of weekdays; track w.value) {
+                        <option [ngValue]="w.value">{{ w.label | t }}</option>
+                      }
+                    </select>
+                    <input class="input" type="time" step="900" [ngModel]="m.startsAt" (ngModelChange)="patchMeeting(i, { startsAt: $event })" [name]="'start' + i" [attr.aria-label]="'rect.of.start' | t" />
+                    <span class="to" aria-hidden="true">{{ 'rect.of.to' | t }}</span>
+                    <input class="input" type="time" step="900" [ngModel]="m.endsAt" (ngModelChange)="patchMeeting(i, { endsAt: $event })" [name]="'end' + i" [attr.aria-label]="'rect.of.end' | t" />
+                    @if (d.modality !== 'virtual') {
+                      <input class="input room" [placeholder]="'rect.of.roomOptional' | t" [ngModel]="m.room" (ngModelChange)="patchMeeting(i, { room: $event })" [name]="'room' + i" [attr.aria-label]="'rect.of.room' | t" maxlength="40" />
+                    }
+                    <button type="button" class="icon-btn" [attr.aria-label]="'rect.of.removeSlot' | t" (click)="removeMeeting(i)">
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+                    </button>
+                  </div>
+                }
+                <button type="button" class="btn btn--ghost btn--small" (click)="addMeeting()">{{ 'rect.of.addSlot' | t }}</button>
+              </fieldset>
+
+              @if (problems().length) {
+                <div class="conflicts" role="alert" tabindex="-1">
+                  <strong>{{ 'rect.of.clashes' | t }}</strong>
+                  <ul>
+                    @for (p of problems(); track p) {
+                      <li>{{ p }}</li>
+                    }
+                  </ul>
+                </div>
+              }
+
+              <div class="form-row">
+                <button type="submit" class="btn btn--accent btn--small" [attr.aria-disabled]="saving()">
+                  {{ (saving() ? 'rect.saving' : d.id ? 'rect.saveChanges' : 'rect.of.createDraft') | t }}
+                </button>
+                <button type="button" class="btn btn--ghost btn--small" (click)="draft.set(null)">{{ 'common.cancel' | t }}</button>
+              </div>
+            </form>
+          }
+
+          @if (view() === 'lista') {
+            <div class="table-wrap">
+              <table class="data-table offer-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'rect.pd.subject' | t }}</th>
+                    <th scope="col">{{ 'rect.professor' | t }}</th>
+                    <th scope="col">{{ 'rect.pd.schedule' | t }}</th>
+                    <th scope="col">{{ 'rect.of.enrolled' | t }}</th>
+                    <th scope="col">{{ 'rect.col.status' | t }}</th>
+                    <th scope="col"><span class="visually-hidden">{{ 'rect.col.actions' | t }}</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (subject of levelSubjects(); track subject.subjectId) {
+                    @for (s of groupsBySubject().get(subject.subjectId) ?? []; track s.id) {
+                      <tr>
+                        <td><span class="person">{{ subject.name }}<small>{{ 'rect.pd.groupN' | t: { code: s.groupCode } }} · {{ modality[s.modality] | t }}</small></span></td>
+                        <td>{{ s.professor?.name ?? '' }}@if (!s.professor) { <span class="muted">{{ 'rect.of.unassigned' | t }}</span> }</td>
+                        <td>
+                          @for (m of s.meetings; track $index) {
+                            <span class="slot-chip">{{ 'rect.wd.' + m.weekday | t }} {{ m.startsAt }}–{{ m.endsAt }}@if (m.room) { · {{ m.room }}}</span>
+                          } @empty {
+                            <span class="muted">{{ 'rect.pd.noSlots' | t }}</span>
+                          }
+                        </td>
+                        <td>
+                          <span class="meter" [class.full]="s.seatsLeft === 0"><span><i [style.width.%]="(s.enrolled / s.capacity) * 100"></i></span><span>{{ s.enrolled }}/{{ s.capacity }}</span></span>
+                        </td>
+                        <td><span class="status" [attr.data-status]="s.status === 'publicado' ? 'done' : s.status === 'borrador' ? 'pending' : 'error'">{{ status[s.status] | t }}</span></td>
+                        <td class="num">
+                          @if (o.canManage && o.period.editable) {
+                            @if (confirmDelete() === s.id) {
+                              <span class="row-actions">
+                                <button type="button" class="btn btn--danger-ghost btn--small" (click)="remove(s)">{{ 'common.delete' | t }}</button>
+                                <button type="button" class="btn btn--ghost btn--small" (click)="confirmDelete.set(null)">{{ 'common.no' | t }}</button>
+                              </span>
+                            } @else {
+                              <span class="row-actions">
+                                @if (s.status === 'borrador') {
+                                  <button type="button" class="btn btn--accent btn--small" (click)="publish(s)">{{ 'rect.of.publish' | t }}</button>
+                                }
+                                <button type="button" class="btn btn--ghost btn--small" (click)="edit(s)">{{ 'common.edit' | t }}</button>
+                                @if (s.status === 'borrador' && s.enrolled === 0) {
+                                  <button type="button" class="icon-btn" [attr.aria-label]="'rect.of.deleteGroup' | t: { code: s.groupCode }" (click)="confirmDelete.set(s.id)">
+                                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M6.5 5V3.5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1V5M5 5l.6 8.4a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9L13 5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                  </button>
+                                }
+                              </span>
+                            }
+                          }
+                        </td>
+                      </tr>
+                    } @empty {
+                      <tr class="gap-row">
+                        <td colspan="6">
+                          <span class="muted">{{ 'rect.of.noGroupsFor' | t: { subject: subject.name, period: o.period.code } }}</span>
+                          @if (o.canManage && o.period.editable) {
+                            <button type="button" class="link-inline" (click)="newGroup(subject.subjectId)">{{ 'rect.of.openGroup' | t }}</button>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="panel-body cohort">
+              <div class="cohort-head">
+                <p class="muted">{{ 'rect.of.cohortLead' | t: { level: activeLevel() ?? '', group: cohortGroup() } }}</p>
+                @if (groupLetters().length > 1) {
+                  <div class="seg compact" role="tablist" [attr.aria-label]="'rect.pd.group' | t">
+                    @for (g of groupLetters(); track g) {
+                      <button type="button" role="tab" [attr.aria-selected]="cohortGroup() === g" (click)="cohortGroup.set(g)">{{ 'rect.pd.groupN' | t: { code: g } }}</button>
+                    }
+                  </div>
+                }
+              </div>
+              <app-week-grid [blocks]="cohortBlocks()" [label]="'rect.of.cohortGridLabel' | t: { level: activeLevel() ?? '', group: cohortGroup() }" [emptyText]="'rect.of.cohortEmpty' | t" />
+            </div>
+          }
+        </section>
+      </div>
+    </div>
+  } @else {
+    <div class="skeleton-block" style="height: 24rem"></div>
+  }
+</section>

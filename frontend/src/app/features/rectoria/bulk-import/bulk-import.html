@@ -1,0 +1,298 @@
+<section class="page" aria-labelledby="bulk-import-title">
+  <header class="page-header">
+    <div>
+      <h1 id="bulk-import-title">{{ 'nav.bulkImport' | t }}</h1>
+      <p>{{ 'rect.bi.lead' | t }}</p>
+    </div>
+  </header>
+
+  @if (error(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+
+  @if (step() === 'select') {
+    <section class="panel">
+      <div class="panel-body" style="display: grid; gap: 1.25rem">
+        <div class="field">
+          <span>{{ 'rect.bi.whatImport' | t }}</span>
+          <div class="seg" role="tablist">
+            @for (t of entityTypes; track t.value) {
+              <button type="button" role="tab" [attr.aria-selected]="entityType() === t.value" [class.is-active]="entityType() === t.value" (click)="selectEntityType(t.value)">
+                {{ 'rect.bi.entity.' + t.value | t }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field" style="max-width: 20rem">
+            <span>{{ 'rect.bi.oneFile' | t }}</span>
+            <input class="input" type="file" accept=".csv,.xlsx" (change)="onFileChosen($event)" />
+          </div>
+          <div class="field" style="max-width: 20rem">
+            <span>{{ 'rect.bi.wholeFolder' | t }}</span>
+            <input class="input" type="file" webkitdirectory multiple (change)="onFolderChosen($event)" />
+          </div>
+        </div>
+        <p class="muted">
+          {{ 'rect.bi.folderHelp' | t }}
+        </p>
+      </div>
+    </section>
+  }
+
+  @if (step() === 'queue-review') {
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>{{ 'rect.bi.recognized' | t: { count: queue().length } }}</h2>
+          <p>{{ 'rect.bi.queueLead' | t }}</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'rect.bi.order' | t }}</th>
+              <th scope="col">{{ 'rect.bi.file' | t }}</th>
+              <th scope="col">{{ 'rect.bi.importedAs' | t }}</th>
+              <th scope="col"><span class="visually-hidden">{{ 'rect.col.actions' | t }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of queue(); track entry.file.name; let i = $index) {
+              <tr>
+                <td class="num">{{ i + 1 }}</td>
+                <td>{{ entry.file.name }}</td>
+                <td class="muted">{{ entityLabel(entry.entityType) }}</td>
+                <td class="num">
+                  <button type="button" class="icon-btn" [attr.aria-label]="'rect.bi.removeFile' | t: { name: entry.file.name }" [attr.title]="'rect.bi.removeFromBatch' | t" (click)="removeFromQueue(i)">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M6.5 5V3.5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1V5M5 5l.6 8.4a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9L13 5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (unmatchedFiles().length > 0) {
+        <div class="panel-body" style="padding-top: 0">
+          <p class="muted">{{ 'rect.bi.unmatched' | t: { files: unmatchedFiles().join(', ') } }}</p>
+        </div>
+      }
+      <div class="panel-footer">
+        <button type="button" class="btn btn--ghost btn--small" (click)="startOver()">{{ 'common.cancel' | t }}</button>
+        <button type="button" class="btn btn--accent btn--small" [attr.aria-disabled]="queue().length === 0" (click)="runQueue()">
+          {{ 'rect.bi.importN' | t: { count: queue().length } }}
+        </button>
+      </div>
+    </section>
+  }
+
+  @if (batchMode() && (step() === 'uploading' || step() === 'mapping' || step() === 'committing')) {
+    <section class="panel">
+      <div class="panel-header"><h2>{{ 'rect.bi.fileXofY' | t: { n: queueIndex() + 1, total: queue().length } }}</h2></div>
+      <ol class="queue-status">
+        @for (entry of queue(); track entry.file.name; let i = $index) {
+          <li [class.is-current]="i === queueIndex()">
+            <span class="status" [attr.data-status]="entry.status">{{ entry.file.name }}</span>
+            <span class="muted">{{ entityLabel(entry.entityType) }}</span>
+            @if (entry.status === 'done' && entry.result; as r) {
+              <span class="muted">{{ 'rect.bi.createdN' | t: { count: r.created } }}{{ r.failed > 0 ? ', ' + ('rect.bi.withErrors' | t: { count: r.failed }) : '' }}</span>
+            }
+            @if (entry.status === 'error') {
+              <span class="form-error">{{ entry.error }}</span>
+            }
+          </li>
+        }
+      </ol>
+    </section>
+  }
+
+  @if (step() === 'uploading') {
+    <section class="panel">
+      <div class="panel-body" style="display: grid; gap: 0.75rem">
+        <p>
+          @if (resuming()) {
+            {{ 'rect.bi.resumingBefore' | t }}<strong>{{ fileName() }}</strong>…
+          } @else {
+            {{ 'rect.bi.uploadingBefore' | t }}<strong>{{ fileName() }}</strong>…
+          }
+        </p>
+        <div class="meter" style="grid-template-columns: 1fr auto">
+          <span><i [style.width.%]="progress()"></i></span>
+          <span>{{ progress() }}%</span>
+        </div>
+        <p class="muted">{{ 'rect.bi.bytesOf' | t: { done: bytes(uploadedBytes()), total: bytes(totalBytes()) } }}</p>
+      </div>
+    </section>
+  }
+
+  @if (step() === 'mapping') {
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>{{ 'rect.bi.preview' | t }}</h2>
+          <p>{{ 'rect.bi.previewLead' | t: { count: preview().length, name: fileName() ?? '' } }}</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              @for (h of headers(); track h) {
+                <th scope="col">{{ h }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of preview(); track $index) {
+              <tr>
+                @for (cell of row; track $index) {
+                  <td>{{ cell }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header"><h2>{{ 'rect.bi.mapTitle' | t }}</h2></div>
+      <div class="panel-body" style="display: grid; gap: 0.875rem">
+        @for (f of fields(); track f.key) {
+          <div class="form-row">
+            <label class="field" style="flex: 1 1 16rem">
+              <span>{{ f.label }}@if (f.required) { <span class="form-error" style="display:inline">*</span> }</span>
+              <select class="select" [ngModel]="mapping()[f.key]" (ngModelChange)="setMapping(f.key, $event)">
+                @if (!f.required) {
+                  <option [value]="UNUSED">{{ 'rect.bi.unused' | t }}</option>
+                }
+                @if (f.auto) {
+                  <option [value]="AUTO">{{ 'rect.bi.autoGenerate' | t }}</option>
+                }
+                @for (h of headers(); track h) {
+                  <option [value]="h">{{ h }}</option>
+                }
+              </select>
+            </label>
+            @if (f.help) {
+              <p class="muted" style="flex: 1 1 16rem; margin: 0">{{ f.help }}</p>
+            }
+          </div>
+        }
+      </div>
+      <div class="panel-footer">
+        <button type="button" class="btn btn--ghost btn--small" (click)="cancel()">{{ (batchMode() ? 'rect.bi.cancelAll' : 'common.cancel') | t }}</button>
+        @if (batchMode()) {
+          <button type="button" class="btn btn--ghost btn--small" (click)="skipQueuedFile()">{{ 'rect.bi.skipFile' | t }}</button>
+        }
+        <button type="button" class="btn btn--accent btn--small" [attr.aria-disabled]="!canCommit()" (click)="commit()">{{ 'rect.bi.confirm' | t }}</button>
+      </div>
+    </section>
+  }
+
+  @if (step() === 'committing') {
+    <section class="panel">
+      <div class="panel-body"><p>{{ 'rect.bi.importing' | t }}</p></div>
+    </section>
+  }
+
+  @if (step() === 'result') {
+    @if (result(); as r) {
+      <section class="panel">
+        <div class="panel-header"><h2>{{ 'rect.bi.result' | t }}</h2></div>
+        <div class="panel-body" style="display: grid; gap: 0.75rem">
+          <p class="success-line" role="status">{{ 'rect.bi.recordsCreated' | t: { count: r.created } }}</p>
+          @if (r.failed > 0) {
+            <p class="form-error" role="alert">{{ 'rect.bi.rowsFailed' | t: { count: r.failed } }}</p>
+          }
+        </div>
+        @if (r.errors.length > 0) {
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="num">{{ 'rect.bi.row' | t }}</th>
+                  <th scope="col">{{ 'rect.bi.reason' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (e of r.errors; track e.row) {
+                  <tr>
+                    <td class="num">{{ e.row }}</td>
+                    <td>{{ e.message }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        <div class="panel-footer">
+          <button type="button" class="btn btn--accent btn--small" (click)="startOver()">{{ 'rect.bi.importAnother' | t }}</button>
+        </div>
+      </section>
+    }
+  }
+
+  @if (step() === 'batch-result') {
+    <section class="panel">
+      <div class="panel-header"><h2>{{ 'rect.bi.batchResult' | t }}</h2></div>
+      <div class="panel-body" style="display: grid; gap: 0.75rem">
+        <p class="success-line" role="status">{{ 'rect.bi.recordsTotal' | t: { count: batchTotals().created } }}</p>
+        @if (batchTotals().failed > 0) {
+          <p class="form-error" role="alert">{{ 'rect.bi.rowsFailed' | t: { count: batchTotals().failed } }}</p>
+        }
+        @if (batchTotals().filesErrored > 0) {
+          <p class="form-error" role="alert">{{ 'rect.bi.filesFailed' | t: { count: batchTotals().filesErrored } }}</p>
+        }
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'rect.bi.file' | t }}</th>
+              <th scope="col">{{ 'rect.pd.type' | t }}</th>
+              <th scope="col">{{ 'rect.col.status' | t }}</th>
+              <th scope="col"><span class="visually-hidden">{{ 'rect.bi.detail' | t }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of queue(); track entry.file.name) {
+              <tr>
+                <td>{{ entry.file.name }}</td>
+                <td class="muted">{{ entityLabel(entry.entityType) }}</td>
+                <td>
+                  @if (entry.status === 'done' && entry.result; as r) {
+                    <span class="status" data-status="done">{{ 'rect.bi.createdN' | t: { count: r.created } }}{{ r.failed > 0 ? ', ' + ('rect.bi.withErrors' | t: { count: r.failed }) : '' }}</span>
+                  } @else {
+                    <span class="status" data-status="error">{{ entry.error }}</span>
+                  }
+                </td>
+                <td>
+                  @if (entry.result && entry.result.errors.length > 0) {
+                    <details>
+                      <summary class="muted">{{ 'rect.bi.seeErrors' | t: { count: entry.result.errors.length } }}</summary>
+                      <table class="data-table">
+                        <thead><tr><th scope="col" class="num">{{ 'rect.bi.row' | t }}</th><th scope="col">{{ 'rect.bi.reason' | t }}</th></tr></thead>
+                        <tbody>
+                          @for (e of entry.result.errors; track e.row) {
+                            <tr><td class="num">{{ e.row }}</td><td>{{ e.message }}</td></tr>
+                          }
+                        </tbody>
+                      </table>
+                    </details>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="panel-footer">
+        <button type="button" class="btn btn--accent btn--small" (click)="startOver()">{{ 'rect.bi.importAnotherOrFolder' | t }}</button>
+      </div>
+    </section>
+  }
+</section>

@@ -1,0 +1,67 @@
+<section class="page" aria-labelledby="sch-title">
+  <header class="page-header">
+    <div>
+      <h1 id="sch-title">{{ 'est.sch.title' | t }}</h1>
+      <p>{{ 'est.sch.lead' | t }}</p>
+    </div>
+    @if (data.value(); as d) {
+      @if (d.periods.length > 1) {
+        <div class="seg compact" role="group" [attr.aria-label]="'est.sch.period' | t">
+          @for (p of d.periods; track p.id) {
+            <button type="button" [attr.aria-pressed]="p.id === d.selectedId" [class.is-active]="p.id === d.selectedId" (click)="pick(p.id)">
+              {{ p.code }} <small>{{ (p.isCurrent ? 'est.sch.current' : 'est.sch.next') | t }}</small>
+            </button>
+          }
+        </div>
+      }
+    }
+  </header>
+
+  @if (data.error()) {
+    <p class="error-state" role="alert">{{ 'est.sch.error' | t }}</p>
+  } @else if (data.value(); as d) {
+    @if (toEnroll(); as next) {
+      <aside class="enroll-banner">
+        <div>
+          <strong>{{ 'est.sch.openBanner' | t: { code: next.code } }}</strong>
+          <p>{{ 'est.sch.openLead' | t }}</p>
+        </div>
+        <a class="btn btn--accent" routerLink="/estudiante/matricula">{{ 'est.sch.start' | t }}</a>
+      </aside>
+    }
+
+    @if (selected(); as sel) {
+      @if (!d.courses.length) {
+        <p class="empty-note">{{ (sel.enrollmentOpen && !sel.enrolled ? 'est.sch.notEnrolled' : 'est.sch.empty') | t: { code: sel.code } }}</p>
+      } @else {
+        <section class="panel" aria-labelledby="week-title">
+          <div class="panel-header">
+            <div>
+              <h2 id="week-title">{{ sel.code }}</h2>
+              <p>{{ 'est.sch.credits' | t: { count: d.credits } }}</p>
+            </div>
+          </div>
+          <div class="panel-body"><app-week-grid [blocks]="blocks()" [label]="'est.yourSchedule' | t" [emptyText]="'est.sch.empty' | t" /></div>
+        </section>
+
+        <section class="panel" aria-labelledby="courses-title">
+          <div class="panel-header"><h2 id="courses-title">{{ 'est.sch.courses' | t }}</h2></div>
+          <ul class="course-rows">
+            @for (c of d.courses; track c.sectionId) {
+              <li>
+                <a [routerLink]="['/estudiante/asignaturas', c.sectionId]">{{ c.subject }}<small>{{ c.code }} · {{ 'est.group' | t: { code: c.groupCode } }}{{ c.professor ? ' · ' + c.professor.name : '' }}</small></a>
+                <span class="slots">
+                  @for (m of c.meetings; track $index) {
+                    <span class="slot-chip">{{ day(m.weekday) }} {{ m.startsAt }}–{{ m.endsAt }}{{ m.room ? ' · ' + m.room : '' }}</span>
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  } @else {
+    <div class="skeleton-block" style="height: 18rem"></div>
+  }
+</section>

@@ -1,0 +1,84 @@
+<section class="page" aria-labelledby="prof-title">
+  @if (data.error()) {
+    <p class="error-state" role="alert">{{ 'acad.profOutOfScope' | t }}</p>
+  } @else if (data.value(); as p) {
+    <header class="page-header">
+      <div>
+        <nav class="breadcrumb" [attr.aria-label]="'acad.route' | t"><a [routerLink]="[base, 'profesores']">{{ 'nav.professors' | t }}</a><span aria-hidden="true">/</span><span>{{ p.faculty.name }}</span></nav>
+        <h1 id="prof-title">{{ p.name }}</h1>
+        <p>{{ (p.employment === 'planta' ? 'acad.profPlanta' : 'acad.profCatedra') | t: { email: p.email ?? '', date: date(p.hiredOn) } }}</p>
+      </div>
+      <app-contact-actions [userId]="p.userId" [name]="p.name" [base]="base" />
+    </header>
+    @if (contact.error(); as e) {
+      <p class="form-error" role="alert">{{ e }}</p>
+    }
+
+    <section class="panel" aria-labelledby="groups-title">
+      <div class="panel-header"><h2 id="groups-title">{{ 'acad.groupsIn' | t: { period: p.period } }}</h2></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th scope="col">{{ 'acad.col.subject' | t }}</th><th scope="col">{{ 'acad.col.program' | t }}</th><th scope="col">{{ 'acad.col.schedule' | t }}</th><th scope="col" class="num">{{ 'acad.col.students' | t }}</th><th scope="col" class="num">{{ 'acad.col.finalAvg' | t }}</th></tr></thead>
+          <tbody>
+            @for (s of p.sections; track s.id) {
+              <tr>
+                <td><span class="person">{{ s.subject }}<small>{{ s.code }} · {{ 'acad.group' | t: { code: s.groupCode } }}</small></span></td>
+                <td class="muted">{{ s.program }}</td>
+                <td class="muted">
+                  @for (m of s.meetings; track $index) {
+                    <span class="slot-chip">{{ weekday(m.weekday) }} {{ m.startsAt }}–{{ m.endsAt }}</span>
+                  }
+                </td>
+                <td class="num">{{ int(s.students) }}</td>
+                <td class="num">{{ grade(s.finalAverage) }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="muted">{{ 'acad.noGroups' | t }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="tt-title">
+      <div class="panel-header"><h2 id="tt-title">{{ 'acad.timetable' | t }}</h2></div>
+      <div class="panel-body"><app-week-grid [blocks]="blocks()" [label]="'acad.timetableOf' | t: { name: p.name }" [emptyText]="'acad.profNoClasses' | t" /></div>
+    </section>
+
+    <section class="panel" aria-labelledby="rating-title">
+      <div class="panel-header">
+        <div>
+          <h2 id="rating-title">{{ 'acad.ratingsTitle' | t }}</h2>
+          <p>{{ 'acad.ratingsLead' | t }}</p>
+        </div>
+        @if (p.ratings) {
+          <app-stars [rating]="p.ratings.overall" />
+        }
+      </div>
+      <div class="panel-body">
+        @if (p.ratings; as r) {
+          @if (r.byPeriod.length) {
+            <ul class="rating-periods">
+              @for (row of r.byPeriod; track row.period) {
+                <li>
+                  <span class="per">{{ row.period }}</span>
+                  <span class="bar"><i [style.width.%]="row.average ? (row.average / 5) * 100 : 0"></i></span>
+                  <span class="val">{{ row.enough ? grade(row.average) : ('acad.insufficient' | t) }}</span>
+                  <small>{{ 'acad.respShort' | t: { count: row.count } }}</small>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">{{ 'acad.noRatings' | t }}</p>
+          }
+          <p class="note-line">{{ r.note }}</p>
+        } @else {
+          <p class="muted">{{ 'acad.noRatingsAccess' | t }}</p>
+        }
+      </div>
+    </section>
+  } @else {
+    <div class="skeleton-block" style="height: 3rem; width: 40%"></div>
+    <div class="skeleton-block" style="height: 18rem"></div>
+  }
+</section>

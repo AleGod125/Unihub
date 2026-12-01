@@ -1,0 +1,111 @@
+<div class="welcome">
+  <header class="hero">
+    <span class="glow" aria-hidden="true"></span>
+    <h2 class="hero-title rise" style="--i: 0">
+      {{ (firstName() ? 'rect.wel.helloName' : 'rect.wel.hello') | t: { name: firstName() } }}
+    </h2>
+    <p class="hero-lede rise" style="--i: 1">
+      {{ 'rect.wel.lede' | t: { name: universityName() } }}
+    </p>
+
+    <ol class="steps rise" style="--i: 2">
+      @for (s of steps; track s.n) {
+        <li>
+          <span class="step-n" aria-hidden="true">{{ s.n }}</span>
+          <span class="step-text">
+            <strong>{{ s.title | t }}</strong>
+            <span>{{ s.detail | t }}</span>
+          </span>
+        </li>
+      }
+    </ol>
+
+    <div class="cta-actions rise" style="--i: 3" #heroCta>
+      <a class="btn btn--accent" routerLink="/rectoria/carga-masiva">
+        {{ 'rect.wel.import' | t }}
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </a>
+      <a class="btn btn--ghost" routerLink="/rectoria/facultades">{{ 'rect.wel.manual' | t }}</a>
+    </div>
+  </header>
+
+  <section class="preview" aria-labelledby="preview-title">
+    <div class="preview-head rise" style="--i: 4">
+      <div>
+        <h3 id="preview-title">{{ 'rect.wel.previewTitle' | t }}</h3>
+        <p>{{ 'rect.wel.previewLead' | t: { name: universityName() } }}</p>
+      </div>
+      <span class="sample-tag">{{ 'rect.wel.example' | t }}</span>
+    </div>
+
+    <div class="preview-body" aria-hidden="true">
+      <div class="kpi-grid">
+        <div class="sample-kpi rise" style="--i: 5">
+          <p class="label">{{ 'rect.ov.kpi.enrolled' | t }}</p>
+          <p class="value">{{ int(shown().students) }}</p>
+        </div>
+        <div class="sample-kpi rise" style="--i: 6">
+          <p class="label">{{ 'rect.ov.kpi.newStudents' | t }}</p>
+          <p class="value">{{ int(shown().newStudents) }}</p>
+        </div>
+        <div class="sample-kpi rise" style="--i: 7">
+          <p class="label">{{ 'rect.ov.kpi.avgGrade' | t }}</p>
+          <p class="value">{{ grade(shown().averageGrade) }}<span class="unit">{{ 'rect.outOf5' | t }}</span></p>
+        </div>
+        <div class="sample-kpi rise" style="--i: 8">
+          <p class="label">{{ 'rect.kpi.dropout' | t }}</p>
+          <p class="value">{{ pct(shown().desertionRate) }}</p>
+        </div>
+      </div>
+
+      <div class="sample-panel rise" style="--i: 9">
+        <div class="sample-panel-head"><h4>{{ 'rect.wel.evolution' | t }}</h4></div>
+        <div class="sample-panel-body">
+          <app-line-chart
+            [label]="'rect.wel.evolutionSample' | t"
+            [labels]="sample.periods"
+            [series]="enrolmentSeries()"
+            [format]="int"
+            [fromZero]="true"
+            [drawIn]="true"
+          />
+        </div>
+      </div>
+
+      <div class="sample-panel rise" style="--i: 10">
+        <div class="sample-panel-head"><h4>{{ 'nav.faculties' | t }}</h4></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'rect.col.faculty' | t }}</th>
+                <th scope="col">{{ 'rect.col.dean' | t }}</th>
+                <th scope="col" class="num">{{ 'nav.students' | t }}</th>
+                <th scope="col" class="num">{{ 'rect.col.average' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of sample.faculties; track f.key; let i = $index) {
+                <tr class="rise" [style.--i]="11 + i">
+                  <td>{{ f.key | t }}</td>
+                  <td class="muted">{{ f.dean }}</td>
+                  <td class="num">{{ int(f.students) }}</td>
+                  <td class="num">{{ grade(f.grade) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Takes over only once the hero's button has scrolled away, so the way to load data is never off screen. -->
+  <div class="cta-bar" [class.is-shown]="ctaPinned()" [attr.aria-hidden]="!ctaPinned()">
+    <p class="cta-text">{{ 'rect.wel.ctaText' | t }}</p>
+    <a class="btn btn--accent" routerLink="/rectoria/carga-masiva" [attr.tabindex]="ctaPinned() ? null : -1">
+      {{ 'rect.wel.import' | t }}
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </a>
+  </div>
+</div>

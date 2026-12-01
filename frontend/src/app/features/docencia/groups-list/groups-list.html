@@ -1,0 +1,59 @@
+<section class="page" aria-labelledby="groups-title">
+  <header class="page-header">
+    <div>
+      <h1 id="groups-title">{{ 'nav.myCourses' | t }}</h1>
+      @if (data.value()?.period; as p) {
+        <p>{{ 'doc.groups.lead' | t: { code: p.code } }}</p>
+      }
+    </div>
+  </header>
+
+  @if (data.error()) {
+    <p class="error-state" role="alert">{{ 'doc.groups.loadError' | t }}</p>
+  } @else {
+    <section class="panel">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'doc.groups.course' | t }}</th>
+              <th scope="col">{{ 'doc.groups.program' | t }}</th>
+              <th scope="col">{{ 'doc.groups.schedule' | t }}</th>
+              <th scope="col" class="num">{{ 'doc.students' | t }}</th>
+              <th scope="col" class="num">{{ 'doc.toReview' | t }}</th>
+              <th scope="col" class="num">{{ 'doc.average' | t }}</th>
+              <th scope="col" class="num">{{ 'doc.groups.attendance3' | t }}</th>
+              <th scope="col"><span class="visually-hidden">{{ 'doc.groups.actions' | t }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (g of data.value()?.groups ?? []; track g.id) {
+              <tr>
+                <td><span class="person"><a [routerLink]="['/docencia/grupos', g.id]">{{ g.subject }}</a><small>{{ g.code }} · {{ 'doc.group' | t: { code: g.groupCode } }}</small></span></td>
+                <td class="muted">{{ g.program }}</td>
+                <td>
+                  @for (m of g.meetings; track m.id) {
+                    <span class="slot-chip">{{ day(m.weekday) }} {{ m.startsAt }}–{{ m.endsAt }}@if (m.room) { · {{ m.room }} }</span>
+                  } @empty {
+                    <span class="muted">{{ 'doc.groups.noSlots' | t }}</span>
+                  }
+                </td>
+                <td class="num">{{ int(g.students) }}</td>
+                <td class="num">@if (pending().get(g.id); as n) { <span class="count-pill">{{ n }}</span> } @else { 0 }</td>
+                <td class="num">{{ grade(g.average) }}</td>
+                <td class="num">{{ pct(g.recentAttendance) }}</td>
+                <td class="num"><a class="btn btn--ghost btn--small" [routerLink]="['/docencia/grupos', g.id]">{{ 'doc.groups.enter' | t }}</a></td>
+              </tr>
+            } @empty {
+              @if (data.isLoading()) {
+                <tr><td colspan="8"><div class="skeleton-block" style="height: 2rem"></div></td></tr>
+              } @else {
+                <tr><td colspan="8" class="muted">{{ 'doc.groups.empty' | t }}</td></tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</section>

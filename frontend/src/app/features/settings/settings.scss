@@ -1,0 +1,127 @@
+.stack {
+  display: grid;
+  gap: 1.75rem;
+}
+
+h3 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.lead {
+  margin: 0.25rem 0 0.875rem;
+  font-size: 0.8125rem;
+  color: var(--text-3);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+}
+
+.choice {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  padding: 0.875rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg);
+  cursor: pointer;
+  transition:
+    border-color 140ms var(--ease),
+    background-color 140ms var(--ease);
+
+  &:hover {
+    border-color: rgb(var(--ink-rgb) / 0.3);
+  }
+
+  &.is-selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--accent-bright);
+    outline-offset: 3px;
+  }
+}
+
+.choice-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.choice-note {
+  font-size: 0.8125rem;
+  color: var(--text-3);
+}
+
+// A small illustration of each theme; it uses its own colors on purpose, so it looks the same in both themes.
+.swatches {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.375rem;
+  margin-bottom: 0.5rem;
+}
+
+.swatch {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  grid-template-rows: 0.5rem 1fr;
+  gap: 0.25rem;
+  height: 3.5rem;
+  padding: 0.375rem;
+  border: 1px solid rgb(128 128 128 / 0.35);
+  border-radius: 8px;
+  background: var(--sw-bg);
+
+  i {
+    border-radius: 3px;
+    background: var(--sw-line);
+
+    &:first-child {
+      grid-row: 1 / 3;
+      background: var(--sw-panel);
+    }
+
+    &:last-child {
+      background: var(--sw-accent);
+    }
+  }
+
+  &[data-theme-preview='dark'] {
+    --sw-bg: #0b0f17;
+    --sw-panel: #1f2840;
+    --sw-line: #35425f;
+    --sw-accent: #4d65f2;
+  }
+
+  &[data-theme-preview='light'] {
+    --sw-bg: #f3f4f7;
+    --sw-panel: #ffffff;
+    --sw-line: #d9dce3;
+    --sw-accent: #3d52d5;
+  }
+}
+
+.sample {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+
+  &--large {
+    font-size: 1.375rem;
+  }
+}
+
+.preview {
+  margin-top: 0.875rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.875rem;
+  color: var(--text-2);
+}

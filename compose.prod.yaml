@@ -1,0 +1,17 @@
+# Production overrides: gunicorn, no source mounts, database not published.
+# Put a reverse proxy (Nginx, Caddy, a cloud load balancer) with HTTPS in front
+# of the api service and set SESSION_COOKIE_SECURE=true.
+
+services:
+  api:
+    environment:
+      UNIHUB_ENV: production
+      # Activity attachments and submissions: outside the code, on a volume that survives rebuilds.
+      UPLOAD_ROOT: /data/uploads
+    volumes:
+      - uploads:/data/uploads
+    ports:
+      - "127.0.0.1:${API_PUBLISHED_PORT:-5180}:5000"
+
+volumes:
+  uploads:

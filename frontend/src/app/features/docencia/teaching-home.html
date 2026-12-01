@@ -1,0 +1,119 @@
+<section class="page" aria-labelledby="teach-title">
+  <header class="page-header">
+    <div>
+      <h1 id="teach-title">{{ 'doc.home.greeting' | t: { name: firstName() } }}</h1>
+      @if (data.value()?.period; as p) {
+        <p>{{ periodLine() }}</p>
+      }
+    </div>
+    @if (data.value()?.ratings; as r) {
+      <div class="own-rating">
+        <span class="muted">{{ 'doc.home.rating' | t }}</span>
+        <app-stars [rating]="r" />
+      </div>
+    }
+  </header>
+
+  @if (data.error()) {
+    <p class="error-state" role="alert">{{ 'doc.home.loadError' | t }}</p>
+  } @else if (data.value(); as d) {
+    @if (!d.period) {
+      <div class="empty panel"><strong>{{ 'doc.home.noPeriod.title' | t }}</strong>{{ 'doc.home.noPeriod.body' | t }}</div>
+    } @else {
+      <div class="kpi-grid">
+        <div class="stat">
+          <p class="label">{{ 'doc.home.toGrade' | t }}</p>
+          <p class="value">{{ pendingReview() }}</p>
+          @if (upcomingDeadlines()) {
+            <p class="hint">{{ 'doc.home.deadlinesSoon' | t: { count: upcomingDeadlines() } }}</p>
+          }
+        </div>
+        <a class="stat stat-link" routerLink="/docencia/grupos">
+          <p class="label">{{ 'doc.home.yourCourses' | t }}</p>
+          <p class="value">{{ d.groups.length }}</p>
+        </a>
+        <a class="stat stat-link" routerLink="/docencia/alertas">
+          <p class="label">{{ 'doc.home.alerts' | t }}</p>
+          <p class="value">{{ d.alerts?.total ?? 0 }}</p>
+          <p class="hint">{{ 'doc.home.alertsHint' | t }}</p>
+        </a>
+      </div>
+
+      <div class="home-grid">
+        <section class="panel timeline area-schedule" aria-labelledby="schedule-title">
+          <div class="panel-header">
+            <div><h2 id="schedule-title">{{ 'doc.home.schedule' | t }}</h2><p>{{ scheduleView() === 'diario' ? todayLabel() : ('doc.home.fullWeek' | t) }}</p></div>
+            <div class="seg compact" role="tablist" [attr.aria-label]="'doc.home.viewAria' | t">
+              <button type="button" role="tab" [attr.aria-selected]="scheduleView() === 'diario'" (click)="scheduleView.set('diario')">{{ 'doc.home.daily' | t }}</button>
+              <button type="button" role="tab" [attr.aria-selected]="scheduleView() === 'semanal'" (click)="scheduleView.set('semanal')">{{ 'doc.home.weekly' | t }}</button>
+            </div>
+          </div>
+          @if (scheduleView() === 'diario') {
+            <ol>
+              @for (item of todayAgenda(); track item.time + item.title) {
+                <li>
+                  <span class="when">
+                    <strong>{{ item.time }}</strong>
+                    @if (item.endTime) { <small>–{{ item.endTime }}</small> }
+                  </span>
+                  <a [routerLink]="item.link" [queryParams]="item.queryParams">
+                    {{ item.title }}
+                    <small>{{ item.detail }}</small>
+                  </a>
+                </li>
+              } @empty {
+                <li class="muted">{{ 'doc.home.noAgenda' | t }}</li>
+              }
+            </ol>
+          } @else {
+            <div class="panel-body"><app-week-grid [blocks]="blocks()" [label]="'doc.home.weekLabel' | t" [emptyText]="'doc.home.weekEmpty' | t" /></div>
+          }
+        </section>
+
+        <div class="side-col">
+          <section class="panel" aria-labelledby="review-title">
+            <div class="panel-header">
+              <h2 id="review-title">{{ 'doc.home.toGrade' | t }}</h2>
+              <a class="more" routerLink="/docencia/grupos">{{ 'doc.home.seeMyCourses' | t }}</a>
+            </div>
+            <ul class="queue">
+              @for (r of reviewQueue(); track r.activityId) {
+                <li>
+                  <a [routerLink]="['/docencia/actividades', r.activityId]">{{ r.title }}<small>{{ course(r.course) }}</small></a>
+                  <small>{{ 'doc.n.submissions' | t: { count: r.pending } }}</small>
+                </li>
+              } @empty {
+                <li class="queue-empty">{{ 'doc.home.allCaughtUp' | t }}</li>
+              }
+            </ul>
+          </section>
+
+          <section class="panel" aria-labelledby="due-calendar-title">
+            <div class="panel-header"><h2 id="due-calendar-title">{{ 'doc.home.dueDates' | t }}</h2></div>
+            <div class="panel-body"><app-due-calendar [items]="dueItems()" [emptyText]="'doc.home.dueEmpty' | t" /></div>
+          </section>
+        </div>
+        <section class="panel area-courses" aria-labelledby="courses-title">
+          <div class="panel-header">
+            <h2 id="courses-title">{{ 'nav.myCourses' | t }}</h2>
+            <a class="more" routerLink="/docencia/grupos">{{ 'common.seeAll' | t }}</a>
+          </div>
+          <ul class="course-list">
+            @for (g of d.groups.slice(0, 6); track g.id) {
+              <li>
+                <a [routerLink]="['/docencia/grupos', g.id]">{{ g.subject }}<small>{{ 'doc.group' | t: { code: g.groupCode } }} · {{ g.program }}</small></a>
+                <span class="figure"><strong>{{ g.students }}</strong><small>{{ 'doc.students' | t }}</small></span>
+              </li>
+            } @empty {
+              <li class="queue-empty">{{ 'doc.home.noCourses' | t }}</li>
+            }
+          </ul>
+        </section>
+      </div>
+
+    }
+  } @else {
+    <div class="kpi-grid"><div class="skeleton-block" style="height: 5rem"></div><div class="skeleton-block" style="height: 5rem"></div><div class="skeleton-block" style="height: 5rem"></div></div>
+    <div class="skeleton-block" style="height: 16rem"></div>
+  }
+</section>

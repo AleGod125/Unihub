@@ -1,0 +1,36 @@
+# OS / editors
+.DS_Store
+.idea/
+
+# Backend
+backend/.venv/
+backend/.env
+backend/instance/
+.env
+backups/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Impeccable working files (reviews, captures)
+.impeccable/review/
+.impeccable/ref/
+.impeccable/config.local.json
+
+# Browser automation output
+.playwright-mcp/
+.impeccable/questions/
+
+# Presentation videos (too large for git; GitHub rejects files over 100 MB)
+UniHub video/
+*.mp4
+*.mov
+*.webm
+
+# Local tool settings
+.claude/settings.local.json

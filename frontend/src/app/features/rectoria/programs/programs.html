@@ -1,0 +1,142 @@
+<section class="page" aria-labelledby="programs-title">
+  <header class="page-header">
+    <div>
+      <h1 id="programs-title">{{ 'nav.programs' | t }}</h1>
+      <p>{{ 'rect.prog.lead' | t }}</p>
+    </div>
+    <div class="form-row">
+      <label class="field">
+        <span>{{ 'rect.col.faculty' | t }}</span>
+        <select class="select" [value]="facultyId()" (change)="facultyId.set($any($event.target).value)">
+          <option value="">{{ 'rect.prog.allFaculties' | t }}</option>
+          @for (f of faculties.value() ?? []; track f.id) {
+            <option [value]="f.id">{{ f.name }}</option>
+          }
+        </select>
+      </label>
+      @if (canManage()) {
+        <button type="button" class="btn btn--ghost btn--small" (click)="openCreate()">{{ 'rect.prog.new' | t }}</button>
+      }
+    </div>
+  </header>
+
+  @if (created(); as program) {
+    <p class="success-line" role="status">
+      {{ 'rect.prog.createdBefore' | t: { name: program.name } }}<a [routerLink]="[base, 'programas', program.id]">{{ 'rect.prog.createdLink' | t }}</a>{{ 'rect.prog.createdAfter' | t }}
+    </p>
+  }
+
+  @if (creating()) {
+    <section class="panel" aria-labelledby="new-program-title">
+      <div class="panel-header">
+        <div>
+          <h2 id="new-program-title">{{ 'rect.prog.new' | t }}</h2>
+          <p>{{ 'rect.prog.newLead' | t }}</p>
+        </div>
+      </div>
+      <form class="panel-body" style="display: grid; gap: 1rem" (submit)="$event.preventDefault(); create()">
+        <div class="form-row">
+          <label class="field" style="flex: 1 1 16rem">
+            <span>{{ 'rect.col.faculty' | t }}</span>
+            <select class="select" name="newFacultyId" [(ngModel)]="newFacultyId">
+              <option value="">{{ 'rect.prog.pickFaculty' | t }}</option>
+              @for (f of faculties.value() ?? []; track f.id) {
+                @if (f.isActive) {
+                  <option [value]="f.id">{{ f.name }}</option>
+                }
+              }
+            </select>
+          </label>
+          <label class="field" style="flex: 2 1 18rem">
+            <span>{{ 'rect.col.name' | t }}</span>
+            <input class="input" name="newName" [(ngModel)]="newName" [placeholder]="'rect.prog.namePlaceholder' | t" autocomplete="off" />
+          </label>
+          <label class="field" style="flex: 0 0 9rem">
+            <span>{{ 'rect.col.semesters' | t }}</span>
+            <input class="input" name="newDuration" type="number" min="1" max="14" [(ngModel)]="newDuration" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field" style="flex: 1 1 10rem">
+            <span>{{ 'rect.prog.level' | t }}</span>
+            <select class="select" name="newLevel" [(ngModel)]="newLevel">
+              @for (l of levels; track l.value) {
+                <option [value]="l.value">{{ 'rect.level.' + l.value | t }}</option>
+              }
+            </select>
+          </label>
+          <label class="field" style="flex: 1 1 10rem">
+            <span>{{ 'rect.prog.modality' | t }}</span>
+            <select class="select" name="newModality" [(ngModel)]="newModality">
+              @for (m of modalities; track m.value) {
+                <option [value]="m.value">{{ 'rect.modality.' + m.value | t }}</option>
+              }
+            </select>
+          </label>
+          <label class="field" style="flex: 1 1 10rem">
+            <span>{{ 'rect.prog.shift' | t }}</span>
+            <select class="select" name="newShift" [(ngModel)]="newShift">
+              @for (s of shifts; track s.value) {
+                <option [value]="s.value">{{ 'rect.shift.' + s.value | t }}</option>
+              }
+            </select>
+          </label>
+        </div>
+        @if (error(); as message) {
+          <p class="form-error" role="alert">{{ message }}</p>
+        }
+        <div class="form-row">
+          <button type="submit" class="btn btn--accent btn--small" [attr.aria-disabled]="saving()">{{ (saving() ? 'rect.creating' : 'rect.prog.create') | t }}</button>
+          <button type="button" class="btn btn--ghost btn--small" (click)="creating.set(false)">{{ 'common.cancel' | t }}</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="panel">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'rect.col.program' | t }}</th>
+            <th scope="col">{{ 'rect.col.faculty' | t }}</th>
+            <th scope="col">{{ 'rect.prog.shift' | t }}</th>
+            <th scope="col">{{ 'rect.col.head' | t }}</th>
+            <th scope="col" class="num">{{ 'rect.col.semesters' | t }}</th>
+            <th scope="col">{{ 'nav.students' | t }}</th>
+            <th scope="col" class="num">{{ 'rect.col.average' | t }}</th>
+            <th scope="col" class="num">{{ 'rect.kpi.passRate' | t }}</th>
+            <th scope="col" class="num">{{ 'rect.kpi.dropout' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of programs.value() ?? []; track p.id) {
+            <tr>
+              <td><a [routerLink]="[base, 'programas', p.id]">{{ p.name }}</a></td>
+              <td class="muted">{{ p.faculty.name }}</td>
+              <td class="muted">{{ 'rect.shift.' + p.shift | t }}</td>
+              <td>
+                @if (p.director; as director) {
+                  <span class="person">{{ director.name }}<small>{{ director.email }}</small></span>
+                } @else {
+                  <span class="muted">{{ 'rect.noHead' | t }}</span>
+                }
+              </td>
+              <td class="num">{{ p.durationSemesters }}</td>
+              <td>{{ int(p.metrics.students.value) }} <app-delta [value]="p.metrics.students" /></td>
+              <td class="num">{{ grade(p.metrics.averageGrade) }}</td>
+              <td class="num">{{ pct(p.metrics.approvalRate) }}</td>
+              <td class="num">{{ pct(p.metrics.desertionRate) }}</td>
+            </tr>
+          } @empty {
+            @if (programs.isLoading()) {
+              <tr><td colspan="9"><div class="skeleton-block" style="height: 2rem"></div></td></tr>
+            } @else {
+              <tr><td colspan="9" class="muted">{{ 'rect.prog.empty' | t }}</td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

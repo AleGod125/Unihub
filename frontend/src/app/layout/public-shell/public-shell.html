@@ -1,0 +1,71 @@
+<a class="skip-link" href="#contenido" (click)="skipToContent($event)">{{ 'pub.skip' | t }}</a>
+
+<header class="nav-bar">
+  <div class="container nav-inner">
+    <a class="brand" routerLink="/" [attr.aria-label]="'pub.brand.home' | t">
+      <app-brand-mark />
+    </a>
+    <nav [attr.aria-label]="'pub.nav.main' | t">
+      <ul class="nav-links">
+        @for (item of nav; track item.fragment) {
+          <li>
+            <a routerLink="/" [fragment]="item.fragment">{{ item.label | t }}</a>
+          </li>
+        }
+      </ul>
+    </nav>
+    <div class="lang" role="group" [attr.aria-label]="'pub.lang.group' | t">
+      @for (l of langs; track l.code) {
+        <button
+          type="button"
+          [attr.lang]="l.code"
+          [attr.aria-label]="l.name"
+          [attr.aria-pressed]="i18n.lang() === l.code"
+          (click)="i18n.setLang(l.code)"
+        >
+          {{ l.label }}
+        </button>
+      }
+    </div>
+    <a
+      class="btn btn--light btn--small"
+      routerLink="/acceso"
+      routerLinkActive="is-active"
+      ariaCurrentWhenActive="page"
+    >
+      {{ 'pub.nav.signIn' | t }}
+    </a>
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-controls="menu-movil"
+      [attr.aria-expanded]="menuOpen()"
+      [attr.aria-label]="(menuOpen() ? 'pub.nav.closeMenu' : 'pub.nav.openMenu') | t"
+      (click)="toggleMenu()"
+    >
+      <span class="menu-icon" aria-hidden="true"><span></span><span></span></span>
+    </button>
+  </div>
+
+  <nav id="menu-movil" class="mobile-menu" [attr.aria-label]="'pub.nav.menu' | t" [attr.inert]="menuOpen() ? null : ''">
+    <ul class="container">
+      @for (item of nav; track item.fragment; let i = $index) {
+        <li [style.--i]="i">
+          <a routerLink="/" [fragment]="item.fragment" (click)="closeMenu()">{{ item.label | t }}</a>
+        </li>
+      }
+    </ul>
+  </nav>
+</header>
+
+<main id="contenido" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <app-brand-mark [size]="22" />
+    <span>{{ 'pub.footer.tag' | t }}</span>
+    <span>© 2026 UniHub</span>
+  </div>
+</footer>

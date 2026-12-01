@@ -1,0 +1,125 @@
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h2>{{ 'doc.gb.title' | t }}</h2>
+      @if (book.value(); as b) {
+        <p>{{ 'doc.gb.weighting' | t: { weight: b.totalWeight } }}</p>
+      }
+    </div>
+    @if (book.value()?.canEdit) {
+      <button type="button" class="btn btn--light btn--small" [attr.aria-expanded]="adding()" (click)="adding.set(!adding())">{{ (adding() ? 'common.close' : 'doc.gb.new') | t }}</button>
+    }
+  </div>
+
+  @if (book.value(); as b) {
+    <div class="weight-bar" aria-hidden="true"><i [style.transform]="'scaleX(' + b.totalWeight / 100 + ')'"></i></div>
+  }
+
+  @if (adding()) {
+    <form class="inline-panel" (submit)="$event.preventDefault(); addAssessment()">
+      <div class="form-row">
+        <label class="field" style="flex: 2 1 14rem"><span>{{ 'doc.gb.name' | t }}</span><input class="input" name="name" [(ngModel)]="newName" [placeholder]="'doc.gb.namePh' | t" /></label>
+        <label class="field" style="width: 8rem"><span>{{ 'doc.gb.weight' | t }}</span><input class="input" type="number" min="1" [max]="remaining()" name="weight" [(ngModel)]="newWeight" /></label>
+        <label class="field" style="width: 11rem"><span>{{ 'doc.gb.date' | t }}</span><input class="input" type="date" name="due" [(ngModel)]="newDue" /></label>
+        <button type="submit" class="btn btn--accent btn--small">{{ 'doc.gb.add' | t }}</button>
+      </div>
+      <p class="muted small">{{ 'doc.gb.remaining' | t: { count: remaining() } }}</p>
+    </form>
+  }
+
+  @if (message(); as m) {
+    <p class="success-line pad" role="status">{{ m }}</p>
+  }
+  @if (error(); as e) {
+    <p class="form-error pad" role="alert">{{ e }}</p>
+  }
+
+  @if (book.value(); as b) {
+    @if (editing()) {
+      <div class="edit-bar">
+        <span>{{ 'doc.gb.editingPre' | t }} <strong>{{ editingName() }}</strong>{{ 'doc.gb.editingPost' | t }}</span>
+        @if (changedExisting()) {
+          <label class="field reason"><span>{{ 'doc.gb.reason' | t }}</span><input class="input" [value]="reason()" (input)="reason.set($any($event.target).value)" [placeholder]="'doc.gb.reasonPh' | t" maxlength="200" /></label>
+        }
+        <div class="row-actions">
+          <button type="button" class="btn btn--accent btn--small" [attr.aria-disabled]="saving() || invalid()" (click)="save()">{{ (saving() ? 'doc.saving' : 'doc.gb.saveGrades') | t }}</button>
+          <button type="button" class="btn btn--ghost btn--small" (click)="editing.set(null)">{{ 'common.cancel' | t }}</button>
+        </div>
+      </div>
+    }
+    <div class="table-wrap">
+      <table class="data-table gradebook">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'doc.gb.student' | t }}</th>
+            @for (a of b.assessments; track a.id) {
+              <th scope="col" class="num col" [class.is-editing]="editing() === a.id">
+                <span class="col-head">
+                  <span>{{ a.name }}</span>
+                  <small>{{ a.weight }} %@if (a.dueOn) { · {{ date(a.dueOn) }}}</small>
+                  <span class="col-actions">
+                    @if (b.canEdit && !editing()) {
+                      <button type="button" class="mini" (click)="startEdit(a)">{{ 'common.edit' | t }}</button>
+                      @if (!a.isPublished) {
+                        <button type="button" class="mini accent" (click)="publish(a)">{{ 'doc.publish' | t }}</button>
+                      }
+                    }
+                    @if (a.isPublished) {
+                      <span class="pub" [attr.title]="'doc.gb.visible' | t">{{ 'doc.published' | t }}</span>
+                    }
+                    @if (b.canEdit) {
+                      <button type="button" class="mini" (click)="showHistory(a)" [attr.aria-expanded]="history()?.id === a.id">{{ 'doc.gb.history' | t }}</button>
+                    }
+                  </span>
+                </span>
+              </th>
+            }
+            <th scope="col" class="num">{{ 'doc.gb.overall' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of b.students; track s.enrollmentId; let i = $index) {
+            <tr>
+              <td><span class="person">{{ s.name }}<small>{{ s.code }}</small></span></td>
+              @for (a of b.assessments; track a.id) {
+                <td class="num" [class.is-editing]="editing() === a.id">
+                  @if (editing() === a.id) {
+                    <input
+                      class="cell-input"
+                      inputmode="decimal"
+                      [attr.data-cell]="i"
+                      [attr.aria-label]="'doc.gb.cellAria' | t: { student: s.name, assessment: a.name }"
+                      [value]="values()[s.enrollmentId]"
+                      [class.bad]="values()[s.enrollmentId].trim() !== '' && !(+values()[s.enrollmentId].replace(',', '.') >= 0 && +values()[s.enrollmentId].replace(',', '.') <= 5)"
+                      (input)="setValue(s.enrollmentId, $any($event.target).value)"
+                      (keydown)="onCellKey($event, i)"
+                    />
+                  } @else {
+                    <span [class.fail]="score(s.enrollmentId, a.id) !== undefined && score(s.enrollmentId, a.id)! < 3">{{ grade(score(s.enrollmentId, a.id) ?? null) }}</span>
+                  }
+                </td>
+              }
+              <td class="num"><strong [class.fail]="s.average !== null && s.average < 3">{{ grade(s.average) }}</strong></td>
+            </tr>
+          } @empty {
+            <tr><td [attr.colspan]="b.assessments.length + 2" class="muted">{{ 'doc.noStudents' | t }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (history(); as h) {
+      <div class="inline-panel history">
+        <strong>{{ 'doc.gb.historyTitle' | t }}</strong>
+        @for (row of h.rows; track $index) {
+          <p>{{ row.student }}: {{ grade(row.oldScore) }} → {{ grade(row.newScore) }} · {{ when(row.changedAt) }}@if (row.reason) { · «{{ row.reason }}»}</p>
+        } @empty {
+          <p class="muted">{{ 'doc.gb.historyEmpty' | t }}</p>
+        }
+      </div>
+    }
+  } @else if (book.error()) {
+    <p class="error-state" role="alert">{{ 'doc.gb.loadError' | t }}</p>
+  } @else {
+    <div class="skeleton-block" style="height: 14rem; margin: 1rem"></div>
+  }
+</section>

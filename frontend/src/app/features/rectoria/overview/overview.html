@@ -1,0 +1,109 @@
+<section class="page" aria-labelledby="overview-title">
+  <header class="page-header">
+    <div>
+      <h1 id="overview-title">{{ 'rect.ov.title' | t }}</h1>
+      @if (overview.value(); as o) {
+        <p>
+          {{ 'rect.ov.period' | t: { period: o.period } }}
+          @if (o.previousPeriod) {
+            {{ 'rect.ov.comparedWith' | t: { period: o.previousPeriod } }}
+          }
+        </p>
+      }
+    </div>
+  </header>
+
+  @if (overview.error()) {
+    <p class="error-state" role="alert">{{ 'rect.ov.loadError' | t }}</p>
+  } @else if (isEmptyInstitution()) {
+    <app-welcome />
+  } @else if (overview.value(); as o) {
+    @if (o.isCurrentPeriod) {
+      <p class="note">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM8 7.5v3.5M8 5h.01" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+        {{ 'rect.ov.inProgressNote' | t: { period: o.period } }}
+      </p>
+    }
+
+    <div class="kpi-grid">
+      <app-kpi-card [label]="'rect.ov.kpi.enrolled' | t" [value]="int(o.students.value)" [compared]="o.students" [against]="o.previousPeriod" />
+      <app-kpi-card [label]="'rect.ov.kpi.newStudents' | t" [value]="int(o.newStudents.value)" [compared]="o.newStudents" [against]="o.previousPeriod" />
+      <app-kpi-card [label]="'rect.ov.kpi.professors' | t" [value]="int(o.professors.value)" [compared]="o.professors" [against]="o.previousPeriod" goodWhen="neutral" />
+      <app-kpi-card [label]="'nav.faculties' | t" [value]="int(o.facultyCount)" [hint]="'rect.ov.activePrograms' | t: { count: int(o.programCount) }" />
+      <app-kpi-card [label]="'rect.ov.kpi.avgGrade' | t" [value]="grade(o.averageGrade.value)" [unit]="'rect.outOf5' | t" [compared]="o.averageGrade" [against]="o.previousPeriod" />
+      <app-kpi-card [label]="'rect.kpi.passRate' | t" [value]="pct(o.approvalRate.value)" [compared]="o.approvalRate" [against]="o.previousPeriod" />
+      <app-kpi-card [label]="'rect.kpi.retention' | t" [value]="pct(o.retentionRate.value)" [compared]="o.retentionRate" [against]="o.previousPeriod" />
+      <app-kpi-card [label]="'rect.kpi.dropout' | t" [value]="pct(o.desertionRate.value)" [compared]="o.desertionRate" [against]="o.previousPeriod" goodWhen="down" />
+      <app-kpi-card [label]="'rect.kpi.attendance' | t" [value]="pct(o.attendanceRate.value)" [compared]="o.attendanceRate" [against]="o.previousPeriod" />
+    </div>
+
+    <div class="chart-grid">
+      @for (chart of charts(); track chart.title) {
+        <section class="panel" [attr.aria-label]="chart.title">
+          <div class="panel-header"><h2>{{ chart.title }}</h2></div>
+          <div class="panel-body">
+            <app-line-chart [label]="chart.title" [labels]="chart.labels" [series]="chart.series" [format]="chart.format" [fromZero]="chart.fromZero" [minSpan]="chart.minSpan" />
+          </div>
+        </section>
+      }
+    </div>
+  } @else {
+    <div class="kpi-grid" aria-hidden="true">
+      @for (n of [1, 2, 3, 4, 5, 6, 7, 8]; track n) {
+        <div class="skeleton-block" style="height: 7rem"></div>
+      }
+    </div>
+  }
+
+  @if (!isEmptyInstitution()) {
+    <section class="panel" aria-labelledby="faculties-title">
+      <div class="panel-header">
+        <div>
+          <h2 id="faculties-title">{{ 'nav.faculties' | t }}</h2>
+          <p>{{ 'rect.ov.facultiesLead' | t }}</p>
+        </div>
+        <a class="btn btn--ghost btn--small" routerLink="/rectoria/facultades">{{ 'rect.ov.manageFaculties' | t }}</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'rect.col.faculty' | t }}</th>
+              <th scope="col">{{ 'rect.col.dean' | t }}</th>
+              <th scope="col">{{ 'nav.students' | t }}</th>
+              <th scope="col" class="num">{{ 'rect.col.average' | t }}</th>
+              <th scope="col" class="num">{{ 'rect.kpi.passRate' | t }}</th>
+              <th scope="col" class="num">{{ 'rect.kpi.dropout' | t }}</th>
+              <th scope="col" class="num">{{ 'rect.kpi.attendance' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of faculties.value() ?? []; track f.id) {
+              <tr>
+                <td><a [routerLink]="['/rectoria/facultades', f.id]">{{ f.name }}</a></td>
+                <td>
+                  @if (f.dean; as dean) {
+                    <span class="person">{{ dean.name }}<small>{{ dean.email }}</small></span>
+                  } @else {
+                    <span class="muted">{{ 'rect.noDean' | t }}</span>
+                  }
+                </td>
+                <td>
+                  <span class="meter">
+                    <span><i [style.width.%]="((f.metrics.students.value ?? 0) / maxStudents()) * 100"></i></span>
+                    <span>{{ int(f.metrics.students.value) }}</span>
+                  </span>
+                  <app-delta [value]="f.metrics.students" />
+                </td>
+                <td class="num">{{ grade(f.metrics.averageGrade) }}</td>
+                <td class="num">{{ pct(f.metrics.approvalRate) }}</td>
+                <td class="num">{{ pct(f.metrics.desertionRate) }}</td>
+                <td class="num">{{ pct(f.metrics.attendanceRate) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</section>

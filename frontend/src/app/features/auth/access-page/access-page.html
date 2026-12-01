@@ -1,0 +1,115 @@
+<section class="access" aria-labelledby="access-title">
+  <div class="glow" aria-hidden="true"></div>
+
+  <div class="card" [class.is-shaking]="shaking()">
+    <div class="pane">
+      <app-brand-mark class="mark" [size]="40" [withName]="false" />
+      <h1 id="access-title" class="title">{{ title() }}</h1>
+
+      @switch (step()) {
+        @case ('email') {
+          <p class="intro">{{ 'pub.access.intro' | t }}</p>
+          <form class="form" novalidate (submit)="$event.preventDefault(); submitEmail()">
+            <label class="label" for="email">{{ 'pub.access.emailLabel' | t }}</label>
+            <input
+              #emailInput
+              id="email"
+              name="email"
+              type="email"
+              inputmode="email"
+              autocomplete="username"
+              autocapitalize="off"
+              spellcheck="false"
+              [placeholder]="'pub.access.emailPlaceholder' | t"
+              [(ngModel)]="email"
+              [attr.aria-invalid]="!!error()"
+              [attr.aria-describedby]="error() ? 'access-error' : null"
+            />
+            @if (error(); as message) {
+              <p id="access-error" class="message" role="alert">{{ message }}</p>
+            }
+            <button class="btn btn--light btn--block submit" type="submit" [attr.aria-disabled]="busy()">
+              @if (busy()) {
+                <span class="spinner" aria-hidden="true"></span> {{ 'pub.access.verifying' | t }}
+              } @else {
+                {{ 'pub.access.continue' | t }}
+              }
+            </button>
+          </form>
+        }
+
+        @case ('password') {
+          <p class="intro">{{ 'pub.access.signingAs' | t }} <strong>{{ email }}</strong>.</p>
+          <form class="form" novalidate (submit)="$event.preventDefault(); submitPassword()">
+            <input type="email" name="username" autocomplete="username" [value]="email" readonly hidden />
+            <label class="label" for="password">{{ 'pub.access.passwordLabel' | t }}</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              [(ngModel)]="password"
+              [attr.aria-invalid]="!!error()"
+              [attr.aria-describedby]="error() ? 'access-error' : null"
+            />
+            @if (error(); as message) {
+              <p id="access-error" class="message" role="alert">{{ message }}</p>
+            }
+            <button class="btn btn--light btn--block submit" type="submit" [attr.aria-disabled]="busy()">
+              @if (busy()) {
+                <span class="spinner" aria-hidden="true"></span> {{ 'pub.access.entering' | t }}
+              } @else {
+                {{ 'pub.access.enter' | t }}
+              }
+            </button>
+            <button class="link" type="button" (click)="back()">{{ 'pub.access.otherEmail' | t }}</button>
+          </form>
+        }
+
+        @case ('activate') {
+          <p class="intro">{{ 'pub.access.firstTimeA' | t }} <strong>{{ email }}</strong>{{ 'pub.access.firstTimeB' | t }}</p>
+          <form class="form" novalidate (submit)="$event.preventDefault(); submitActivation()">
+            <input type="email" name="username" autocomplete="username" [value]="email" readonly hidden />
+            @if (codeRequired()) {
+              <label class="label" for="code">{{ 'pub.access.codeLabel' | t }}</label>
+              <input
+                id="code"
+                name="code"
+                autocomplete="one-time-code"
+                autocapitalize="characters"
+                spellcheck="false"
+                placeholder="ABCD-2345"
+                [(ngModel)]="code"
+                aria-describedby="code-hint"
+              />
+              <p id="code-hint" class="hint">{{ 'pub.access.codeHint' | t }}</p>
+            }
+            <label class="label" for="new-password">{{ 'pub.access.newPassword' | t }}</label>
+            <input id="new-password" name="password" type="password" autocomplete="new-password" [(ngModel)]="password" aria-describedby="password-hint" />
+            <p id="password-hint" class="hint">{{ 'pub.access.passwordHint' | t }}</p>
+            <label class="label" for="confirm-password">{{ 'pub.access.confirm' | t }}</label>
+            <input id="confirm-password" name="confirm" type="password" autocomplete="new-password" [(ngModel)]="confirm" />
+            @if (error(); as message) {
+              <p id="access-error" class="message" role="alert">{{ message }}</p>
+            }
+            <button class="btn btn--light btn--block submit" type="submit" [attr.aria-disabled]="busy()">
+              @if (busy()) {
+                <span class="spinner" aria-hidden="true"></span> {{ 'pub.access.activating' | t }}
+              } @else {
+                {{ 'pub.access.activate' | t }}
+              }
+            </button>
+            <button class="link" type="button" (click)="back()">{{ 'pub.access.otherEmail' | t }}</button>
+          </form>
+        }
+      }
+    </div>
+  </div>
+
+  <a class="back" routerLink="/">
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M13 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5" />
+    </svg>
+    {{ 'pub.access.back' | t }}
+  </a>
+</section>

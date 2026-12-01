@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <title>UniHub · Plataforma universitaria</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="UniHub reúne clases, matrícula, notas, horarios y comunicaciones de la universidad en un solo lugar.">
+  <meta name="theme-color" content="#0b0f17">
+  <script>
+    // Applies the saved theme, text size and language before first paint (no flash).
+    (function () {
+      try {
+        var pref = localStorage.getItem('unihub.theme') || 'dark';
+        var light = pref === 'system' ? matchMedia('(prefers-color-scheme: light)').matches : pref === 'light';
+        // The public site and the video room are designed dark.
+        var path = location.pathname;
+        if (path === '/' || path.indexOf('/acceso') === 0 || path.indexOf('/sala') === 0) light = false;
+        var root = document.documentElement;
+        root.dataset.theme = light ? 'light' : 'dark';
+        if (localStorage.getItem('unihub.textSize') === 'large') root.dataset.textSize = 'large';
+        if (localStorage.getItem('unihub.lang') === 'en') root.lang = 'en';
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

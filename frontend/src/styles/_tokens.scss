@@ -1,0 +1,97 @@
+// UniHub design tokens: a quiet, near-black product surface with one indigo
+// accent. Motion uses one signature curve and three durations.
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  // Palette
+  --bg: #0b0f17;
+  --bg-raised: #161d2c;
+  --panel: #1f2840;
+  --border: rgb(190 204 255 / 0.13);
+  --border-strong: rgb(190 204 255 / 0.24);
+  --text: #f4f7fd;
+  --text-2: #c0c9dc;
+  --text-3: #94a0b8;
+  --accent: #4d65f2;
+  --accent-bright: #8ea1ff;
+  --accent-soft: rgb(100 124 255 / 0.18);
+  --skeleton: rgb(255 255 255 / 0.07);
+  --danger: #ff7a70;
+  --success: #4cc38a;
+
+  // The same colors as bare channels, for tints: rgb(var(--danger-rgb) / 0.08).
+  --ink-rgb: 255 255 255;
+  --bg-rgb: 11 15 23;
+  --bg-raised-rgb: 22 29 44;
+  --panel-rgb: 31 40 64;
+  --accent-rgb: 77 101 242;
+  --accent-bright-rgb: 142 161 255;
+  --danger-rgb: 255 122 112;
+  --success-rgb: 76 195 138;
+  --shadow-rgb: 0 0 0;
+  --scroll-thumb: #2d3852;
+  --on-accent: #ffffff;
+  --btn-light-hover: #ffffff;
+  --btn-bg: #2f55d4;
+  --btn-bg-hover: #3b63e8;
+
+  // Chart series (validated for the dark surface: dataviz validator, all checks pass)
+  --series-1: #5b73ff;
+  --series-2: #d95926;
+
+  // Type
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+
+  // Shape
+  --radius: 12px;
+  --radius-s: 8px;
+
+  // Motion
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.55, 0, 0.8, 0.2);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-quick: 140ms;
+  --dur-std: 320ms;
+  --dur-slow: 700ms;
+
+  // Layout
+  --nav-h: 4rem;
+}
+
+// Light theme: the same ladder inverted, with darker accents so text on white keeps AA contrast.
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f3f4f7;
+  --bg-raised: #ffffff;
+  --panel: #eef0f4;
+  --border: rgb(16 20 31 / 0.11);
+  --border-strong: rgb(16 20 31 / 0.2);
+  --text: #0e1117;
+  --text-2: #363c47;
+  --text-3: #596070;
+  --accent: #3d52d5;
+  --accent-bright: #3346c4;
+  --accent-soft: rgb(61 82 213 / 0.1);
+  --skeleton: rgb(16 20 31 / 0.07);
+  --danger: #c3342a;
+  --success: #11785a;
+  --series-1: #3d52d5;
+  --series-2: #c2410c;
+
+  --ink-rgb: 16 20 31;
+  --bg-rgb: 243 244 247;
+  --bg-raised-rgb: 255 255 255;
+  --panel-rgb: 238 240 244;
+  --accent-rgb: 61 82 213;
+  --accent-bright-rgb: 51 70 196;
+  --danger-rgb: 195 52 42;
+  --success-rgb: 17 120 90;
+  --shadow-rgb: 40 52 80;
+  --scroll-thumb: #c4c9d3;
+  --btn-light-hover: #000000;
+  --btn-bg: #2f55d4;
+  --btn-bg-hover: #3b63e8;
+}

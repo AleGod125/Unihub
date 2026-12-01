@@ -1,0 +1,207 @@
+.course-sections {
+  display: grid;
+  gap: 0.75rem;
+}
+
+// A deadline-less sentence inside an open disclosure.
+.empty-note {
+  padding: 1.25rem;
+  font-size: 0.875rem;
+  color: var(--text-3);
+}
+
+// General: the professor's own words and files, readable without opening anything.
+.material {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  .prose {
+    white-space: pre-wrap;
+    max-width: 70ch;
+    color: var(--text-2);
+  }
+
+  .files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}
+
+// Video call in progress: indigo marks what is live (a still dot; no loops on Operate surfaces).
+.live {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1.25rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+
+.live-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent-bright);
+}
+
+.live-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+
+  strong {
+    font-size: 0.9375rem;
+  }
+
+  small {
+    font-size: 0.8125rem;
+    color: var(--text-2);
+  }
+}
+
+.note .note-text {
+  flex: 1;
+}
+
+.activities {
+  list-style: none;
+
+  > li {
+    border-bottom: 1px solid var(--border);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+  }
+}
+
+.act-row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  text-decoration: none;
+  color: var(--text);
+  cursor: pointer;
+
+  &:hover .act-title {
+    color: var(--accent-bright);
+  }
+
+  // The disclosure clips its content, so the ring sits inside the row.
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+// On phones the state drops under the title so the title keeps its width.
+@media (max-width: 600px) {
+  .act-row {
+    grid-template-columns: auto minmax(0, 1fr);
+
+    .act-state {
+      grid-column: 2;
+    }
+  }
+
+  .kpi-grid .stat:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+.act-state .muted {
+  font-size: 0.8125rem;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.act-main {
+  display: grid;
+  min-width: 0;
+}
+
+.act-due {
+  font-size: 0.75rem;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.act-kind {
+  justify-self: start;
+  padding: 0.125rem 0.5rem;
+  border-radius: 6px;
+  background: rgb(var(--ink-rgb) / 0.05);
+  font-size: 0.75rem;
+  color: var(--text-2);
+}
+
+.act-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 140ms var(--ease);
+}
+
+.att-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+  padding: 1rem 1.25rem 1.25rem;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 0.125rem;
+    padding: 0.5rem 0.625rem;
+    border-radius: 8px;
+    background: rgb(var(--ink-rgb) / 0.03);
+    font-size: 0.75rem;
+    color: var(--text-3);
+
+    strong {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text);
+
+      &::before {
+        content: '';
+        width: 0.4rem;
+        height: 0.4rem;
+        border-radius: 50%;
+        background: var(--text-3);
+      }
+    }
+
+    &[data-status='presente'] strong::before {
+      background: var(--success);
+    }
+
+    &[data-status='tarde'] strong::before,
+    &[data-status='justificada'] strong::before {
+      background: var(--accent-bright);
+    }
+
+    &[data-status='ausente'] {
+      background: rgb(var(--danger-rgb) / 0.05);
+
+      strong::before {
+        background: var(--danger);
+      }
+    }
+  }
+}

@@ -1,0 +1,284 @@
+@switch (phase()) {
+  @case ('loading') {
+    <main class="center"><p class="muted">{{ 'sala.loading' | t }}</p></main>
+  }
+
+  @case ('blocked') {
+    <main class="center">
+      <section class="notice" role="alert">
+        <h1>{{ 'sala.blocked.' + blocked() | t }}</h1>
+        <p>{{ 'sala.blocked.' + blocked() + '.body' | t: { time: opensAt() } }}</p>
+        <button type="button" class="btn btn--ghost" (click)="back()">{{ 'sala.back' | t }}</button>
+      </section>
+    </main>
+  }
+
+  @case ('lobby') {
+    <main class="center">
+      <section class="lobby">
+        <div class="lobby-copy">
+          <p class="eyebrow">{{ info()?.subject }}@if (info()?.groupCode) { · {{ info()?.groupCode }} }</p>
+          <h1>{{ 'sala.lobby.title' | t }}</h1>
+          @if (isGuest) {
+            <label class="guest-name">
+              <span>{{ 'sala.guest.name' | t }}</span>
+              <input type="text" class="input" maxlength="60" autocomplete="name" [placeholder]="'sala.guest.namePlaceholder' | t"
+                [value]="guestName()" (input)="guestName.set($any($event.target).value); nameMissing.set(false)" (keydown.enter)="enter()" />
+            </label>
+            <p class="muted">{{ 'sala.guest.hint' | t }}</p>
+            @if (nameMissing()) {
+              <p class="problem" role="alert">{{ 'sala.guest.needName' | t }}</p>
+            }
+          } @else {
+            <p class="muted">{{ 'sala.lobby.as' | t: { name } }}@if (isHost()) { · {{ 'sala.lobby.host' | t }}}</p>
+          }
+        </div>
+
+        <div class="preview" [class.is-off]="!media.preview()">
+          @if (media.preview(); as stream) {
+            <video [appStream]="stream" [muted]="true" playsinline autoplay class="mirror" [attr.aria-label]="'sala.lobby.preview' | t"></video>
+          } @else {
+            <span class="avatar" aria-hidden="true">{{ initials(name) }}</span>
+            <span class="off-label">{{ 'sala.lobby.noCamera' | t }}</span>
+          }
+        </div>
+
+        @if (media.problem(); as problem) {
+          <p class="problem" role="status">{{ 'sala.media.' + problem | t }}</p>
+        }
+
+        <div class="lobby-controls">
+          <button type="button" class="ctl" [class.is-off]="!media.micOn()" [attr.aria-pressed]="media.micOn()"
+            [attr.aria-label]="(media.micOn() ? 'sala.mic.on' : 'sala.mic.off') | t"
+            [attr.title]="('sala.shortcut' | t: { key: 'M' })" (click)="media.setMic(!media.micOn())">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" />
+              @if (!media.micOn()) { <path d="M4 4l16 16" /> }
+            </svg>
+          </button>
+          <button type="button" class="ctl" [class.is-off]="!media.camOn()" [attr.aria-pressed]="media.camOn()"
+            [attr.aria-label]="(media.camOn() ? 'sala.cam.on' : 'sala.cam.off') | t"
+            [attr.title]="('sala.shortcut' | t: { key: 'V' })" (click)="media.setCam(!media.camOn())">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h9A1.5 1.5 0 0 1 15 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 3 16.5v-9ZM15 10l6-3v10l-6-3" />
+              @if (!media.camOn()) { <path d="M3 3l18 18" /> }
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="btn btn--light enter" (click)="enter()">{{ 'sala.lobby.enter' | t }}</button>
+        <p class="hint">{{ 'sala.lobby.hint' | t }}</p>
+        <button type="button" class="link" (click)="back()">{{ 'sala.back' | t }}</button>
+      </section>
+    </main>
+  }
+
+  @case ('room') {
+    @switch (session!.status()) {
+      @case ('ended') {
+        <main class="center">
+          <section class="notice" role="alert">
+            <h1>{{ 'sala.ended.title' | t }}</h1>
+            <p>{{ 'sala.ended.body' | t }}</p>
+            <button type="button" class="btn btn--ghost" (click)="leave()">{{ 'sala.back' | t }}</button>
+          </section>
+        </main>
+      }
+      @case ('closed') {
+        <main class="center">
+          <section class="notice" role="alert">
+            <h1>{{ 'sala.closed.title' | t }}</h1>
+            <p>{{ 'sala.closed.body' | t }}</p>
+            <div class="row">
+              <button type="button" class="btn btn--light" (click)="retry()">{{ 'sala.closed.retry' | t }}</button>
+              <button type="button" class="btn btn--ghost" (click)="leave()">{{ 'sala.back' | t }}</button>
+            </div>
+          </section>
+        </main>
+      }
+      @case ('full') {
+        <main class="center">
+          <section class="notice" role="alert">
+            <h1>{{ 'sala.full.title' | t }}</h1>
+            <p>{{ 'sala.full.body' | t }}</p>
+            <div class="row">
+              <button type="button" class="btn btn--light" (click)="retry()">{{ 'sala.closed.retry' | t }}</button>
+              <button type="button" class="btn btn--ghost" (click)="leave()">{{ 'sala.back' | t }}</button>
+            </div>
+          </section>
+        </main>
+      }
+      @case ('denied') {
+        <main class="center">
+          <section class="notice" role="alert">
+            <h1>{{ 'sala.denied.title' | t }}</h1>
+            <p>{{ 'sala.denied.body' | t }}</p>
+            <button type="button" class="btn btn--ghost" (click)="leave()">{{ 'sala.back' | t }}</button>
+          </section>
+        </main>
+      }
+      @default {
+        <div class="room" [class.chat-open]="chatOpen()">
+          <header class="bar">
+            <div class="bar-title">
+              <strong>{{ info()?.subject }}</strong>
+              <span>@if (info()?.groupCode) { {{ info()?.groupCode }} · }{{ info()?.title }}</span>
+            </div>
+            <div class="bar-meta">
+              <span class="chip" [class.is-live]="session!.status() === 'live'">
+                {{ (session!.status() === 'live' ? 'sala.live' : session!.status() === 'reconnecting' ? 'sala.reconnecting' : 'sala.connecting') | t }}
+              </span>
+              <span class="count">{{ 'sala.participants' | t: { count: tiles().length + 1 } }}</span>
+            </div>
+          </header>
+
+          <main class="stage">
+            <ul class="grid" [style.--cols]="cols()" [style.--mcols]="tiles().length < 2 ? 1 : 2">
+              <li class="tile is-me" [class.is-sharing]="media.sharing()">
+                @if (media.preview(); as stream) {
+                  <video [appStream]="stream" [muted]="true" playsinline autoplay [class.mirror]="!media.sharing()"></video>
+                } @else {
+                  <span class="avatar" aria-hidden="true">{{ initials(name) }}</span>
+                }
+                <div class="label">
+                  <span class="who">{{ name }} · {{ 'sala.you' | t }}</span>
+                  @if (!media.micOn()) {
+                    <svg class="badge-icon" viewBox="0 0 24 24" role="img" [attr.aria-label]="'sala.mutedBadge' | t"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16" /></svg>
+                  }
+                  @if (session!.hand()) {
+                    <svg class="hand" viewBox="0 0 24 24" role="img" [attr.aria-label]="'sala.handBadge' | t"><path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10.5V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V13M17 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-4.7-2.3L4 15.5a1.5 1.5 0 0 1 2.3-1.9L8 15.5" /></svg>
+                  }
+                  @if (media.sharing()) { <span class="present">{{ 'sala.presenting' | t }}</span> }
+                </div>
+              </li>
+
+              @for (p of tiles(); track p.id) {
+                <li class="tile" [class.is-sharing]="p.sharing">
+                  <video [appStream]="p.stream" playsinline autoplay [class.hidden]="!p.cam && !p.sharing"></video>
+                  @if (!p.cam && !p.sharing) {
+                    <span class="avatar" aria-hidden="true">{{ initials(p.name) }}</span>
+                  }
+                  <div class="label">
+                    <span class="who">{{ p.name }}@if (p.role === 'host') { · {{ 'sala.host' | t }}}</span>
+                    @if (!p.mic) {
+                      <svg class="badge-icon" viewBox="0 0 24 24" role="img" [attr.aria-label]="'sala.mutedBadge' | t"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16" /></svg>
+                    }
+                    @if (p.hand) {
+                      <svg class="hand" viewBox="0 0 24 24" role="img" [attr.aria-label]="'sala.handBadge' | t"><path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10.5V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V13M17 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-4.7-2.3L4 15.5a1.5 1.5 0 0 1 2.3-1.9L8 15.5" /></svg>
+                    }
+                    @if (p.sharing) { <span class="present">{{ 'sala.presenting' | t }}</span> }
+                  </div>
+                </li>
+              }
+            </ul>
+            @if (tiles().length === 0 && session!.status() === 'live') {
+              <p class="alone">{{ 'sala.alone' | t }}</p>
+            }
+          </main>
+
+          @if (chatOpen()) {
+            <aside class="chat" [attr.aria-label]="'sala.chat.title' | t">
+              <header>
+                <h2>{{ 'sala.chat.title' | t }}</h2>
+                <button type="button" class="ctl small" [attr.aria-label]="'sala.chat.close' | t" (click)="toggleChat()">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                </button>
+              </header>
+              <ul class="messages" role="log" aria-live="polite">
+                @for (m of session!.chat(); track $index) {
+                  <li [class.mine]="m.mine">
+                    <span class="meta">{{ m.mine ? ('sala.you' | t) : m.name }} · {{ m.at }}</span>
+                    <p>{{ m.text }}</p>
+                  </li>
+                } @empty {
+                  <li class="empty">{{ 'sala.chat.empty' | t }}</li>
+                }
+              </ul>
+              <form (submit)="$event.preventDefault(); send(msg)">
+                <input #msg type="text" maxlength="1000" autocomplete="off" [attr.aria-label]="'sala.chat.label' | t" [placeholder]="'sala.chat.placeholder' | t" />
+                <button type="submit" class="btn btn--light btn--small">{{ 'sala.chat.send' | t }}</button>
+              </form>
+            </aside>
+          }
+
+          @if (isHost() && inviteOpen()) {
+            <section class="invite" role="dialog" [attr.aria-label]="'sala.invite.title' | t">
+              <h2>{{ 'sala.invite.title' | t }}</h2>
+              <p>{{ 'sala.invite.hint' | t }}</p>
+              @if (inviteError()) {
+                <p class="problem" role="alert">{{ 'sala.invite.error' | t }}</p>
+              } @else if (inviteUrl(); as url) {
+                <input #inviteInput type="text" readonly class="input" [value]="url" [attr.aria-label]="'sala.invite.label' | t" (focus)="inviteInput.select()" />
+                <div class="invite-actions">
+                  <button type="button" class="btn btn--light btn--small" (click)="copyInvite(inviteInput)">{{ (inviteCopied() ? 'sala.invite.copied' : 'sala.invite.copy') | t }}</button>
+                  <button type="button" class="pill end" (click)="revokeInvite()">{{ 'sala.invite.revoke' | t }}</button>
+                  <button type="button" class="link" (click)="inviteOpen.set(false)">{{ 'sala.invite.close' | t }}</button>
+                </div>
+              } @else {
+                <p class="muted">{{ 'sala.invite.creating' | t }}</p>
+              }
+            </section>
+          }
+
+          <footer class="controls">
+            <button type="button" class="ctl" [class.is-off]="!media.micOn()" [attr.aria-pressed]="media.micOn()"
+              [attr.aria-label]="(media.micOn() ? 'sala.mic.on' : 'sala.mic.off') | t"
+              [attr.title]="('sala.shortcut' | t: { key: 'M' })" (click)="media.setMic(!media.micOn())">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" />
+                @if (!media.micOn()) { <path d="M4 4l16 16" /> }
+              </svg>
+            </button>
+            <button type="button" class="ctl" [class.is-off]="!media.camOn()" [attr.aria-pressed]="media.camOn()"
+              [attr.aria-label]="(media.camOn() ? 'sala.cam.on' : 'sala.cam.off') | t"
+              [attr.title]="('sala.shortcut' | t: { key: 'V' })" (click)="media.setCam(!media.camOn())">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h9A1.5 1.5 0 0 1 15 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 3 16.5v-9ZM15 10l6-3v10l-6-3" />
+                @if (!media.camOn()) { <path d="M3 3l18 18" /> }
+              </svg>
+            </button>
+            @if (canShare) {
+              <button type="button" class="ctl share" [class.is-on]="media.sharing()" [attr.aria-pressed]="media.sharing()"
+                [attr.aria-label]="(media.sharing() ? 'sala.share.stop' : 'sala.share.start') | t"
+                [attr.title]="(media.sharing() ? 'sala.share.stop' : 'sala.share.start') | t" (click)="toggleShare()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 14.5v-9ZM8 20h8M12 16v4M12 13V8M9.5 10.5 12 8l2.5 2.5" /></svg>
+              </button>
+            }
+            <button type="button" class="ctl" [class.is-on]="session!.hand()" [attr.aria-pressed]="session!.hand()"
+              [attr.aria-label]="(session!.hand() ? 'sala.hand.lower' : 'sala.hand.raise') | t"
+              [attr.title]="(session!.hand() ? 'sala.hand.lower' : 'sala.hand.raise') | t" (click)="session!.toggleHand()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10.5V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V13M17 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-4.7-2.3L4 15.5a1.5 1.5 0 0 1 2.3-1.9L8 15.5" /></svg>
+            </button>
+            <button type="button" class="ctl chat-btn" [class.is-on]="chatOpen()" [attr.aria-pressed]="chatOpen()"
+              [attr.aria-label]="(chatOpen() ? 'sala.chat.close' : 'sala.chat.open') | t"
+              [attr.title]="(chatOpen() ? 'sala.chat.close' : 'sala.chat.open') | t" (click)="toggleChat()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5v-9Z" /></svg>
+              @if (unread() > 0) {
+                <span class="unread" [attr.aria-label]="'sala.chat.unread' | t: { count: unread() }">{{ unread() }}</span>
+              }
+            </button>
+
+            <span class="sep" aria-hidden="true"></span>
+
+            @if (isHost() && confirmEnd()) {
+              <span class="confirm" role="group" [attr.aria-label]="'sala.end.ask' | t">
+                <span>{{ 'sala.end.ask' | t }}</span>
+                <button type="button" class="pill danger" (click)="session!.end()">{{ 'sala.end.confirm' | t }}</button>
+                <button type="button" class="pill" (click)="confirmEnd.set(false)">{{ 'sala.end.cancel' | t }}</button>
+              </span>
+            } @else {
+              @if (isHost()) {
+                <button type="button" class="pill" [attr.aria-expanded]="inviteOpen()" (click)="toggleInvite()">{{ 'sala.invite' | t }}</button>
+                <button type="button" class="pill end" (click)="confirmEnd.set(true)">{{ 'sala.end' | t }}</button>
+              }
+              <button type="button" class="ctl leave" [attr.aria-label]="'sala.leave' | t" [attr.title]="'sala.leave' | t" (click)="leave()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13.5c4.5-4 13.5-4 18 0l-2 2.5-3.5-1.5v-2.5a11 11 0 0 0-7 0V14.5L5 16l-2-2.5Z" /></svg>
+              </button>
+            }
+          </footer>
+        </div>
+      }
+    }
+    <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
+  }
+}

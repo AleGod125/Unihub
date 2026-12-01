@@ -1,0 +1,216 @@
+<section class="page" aria-labelledby="course-title">
+  @if (data.error()) {
+    <p class="error-state" role="alert">{{ 'est.cs.notEnrolled' | t }}</p>
+  } @else if (data.value(); as c) {
+    <header class="page-header">
+      <div>
+        <nav class="breadcrumb" [attr.aria-label]="'est.cs.breadcrumb' | t"><a routerLink="/estudiante/cursos">{{ 'nav.myCourses' | t }}</a><span aria-hidden="true">/</span><span>{{ c.section.subject.name }}</span></nav>
+        <h1 id="course-title">{{ c.section.subject.name }} <span class="title-muted">· {{ 'est.group' | t: { code: c.section.groupCode } }}</span></h1>
+        <p>
+          {{ c.section.professor?.name ?? ('est.profTbd' | t) }} · {{ 'est.creditsCount' | t: { count: c.section.subject.credits } }} ·
+          @for (m of c.section.meetings; track $index) {
+            <span class="slot-chip">{{ day(m.weekday) }} {{ m.startsAt }}–{{ m.endsAt }}@if (m.room) { · {{ m.room }}}</span>
+          }
+        </p>
+      </div>
+      <div class="row-actions">
+        @if (c.section.isCurrent) {
+          <button type="button" class="btn btn--ghost btn--small" (click)="openChannel()">{{ 'est.cs.channel' | t }}</button>
+        }
+        @if (c.section.professor?.userId) {
+          <button type="button" class="btn btn--ghost btn--small" (click)="contact.write(c.section.professor?.userId, '/estudiante')">{{ 'est.cs.writeProf' | t }}</button>
+        }
+      </div>
+    </header>
+    @if (contact.error(); as e) { <p class="form-error" role="alert">{{ e }}</p> }
+
+    @if (liveMeeting(); as m) {
+      <section class="live" [attr.aria-label]="'est.cs.liveAria' | t">
+        <span class="live-dot" aria-hidden="true"></span>
+        <div class="live-text">
+          <strong>{{ 'est.cs.live' | t: { title: m.title } }}</strong>
+          <small>{{ mode[m.mode] | t }}@if (m.mode === 'presencial' && m.location) { · {{ m.location }} }</small>
+        </div>
+        @if (m.joinUrl) {
+          <a class="btn btn--accent btn--small" [href]="m.joinUrl" target="_blank" rel="noopener noreferrer">{{ 'common.join' | t }}</a>
+        }
+      </section>
+    } @else if (nextMeeting(); as m) {
+      <p class="note">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM8 4.5V8l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+        <span class="note-text">{{ (m.mode === 'presencial' ? 'est.cs.nextInPerson' : 'est.cs.nextCall') | t }}: {{ when(m.startsAt) }} · {{ m.title }}</span>
+        @if (m.joinUrl) {
+          <a class="btn btn--ghost btn--small" [href]="m.joinUrl" target="_blank" rel="noopener noreferrer">{{ 'est.cs.openRoom' | t }}</a>
+        }
+      </p>
+    }
+
+    <div class="kpi-grid">
+      <div class="stat">
+        <p class="label">{{ (c.finalGrade !== null ? 'est.finalGrade' : 'est.cs.publishedAvg') | t }}</p>
+        <p class="value" [class.fail]="(c.finalGrade ?? c.average) !== null && (c.finalGrade ?? c.average)! < c.passingGrade">{{ grade(c.finalGrade ?? c.average) }}<span class="unit">{{ 'est.home.scale' | t }}</span></p>
+        @if (c.passed !== null) {
+          <p class="hint">{{ (c.passed ? 'est.st.aprobada' : 'est.st.no_aprobada') | t }}</p>
+        }
+      </div>
+      <div class="stat"><p class="label">{{ 'est.attendance' | t }}</p><p class="value">{{ pct(c.attendance.rate) }}</p><p class="hint">{{ 'est.cs.absences' | t: { count: c.attendance.absences } }}</p></div>
+      <div class="stat">
+        <p class="label">{{ 'est.toSubmit' | t }}</p>
+        <p class="value">{{ toHandIn().length }}</p>
+        <p class="hint">{{ nextDue() ? due(nextDue()) : toHandIn().length ? ('fmt.noDue' | t) : overdueCount() ? ('est.cs.nothingElse' | t) : ('est.upToDate' | t) }}@if (overdueCount()) { · {{ 'est.cs.overdueCount' | t: { count: overdueCount() } }} }</p>
+      </div>
+    </div>
+
+    <div class="seg tabs" role="tablist" [attr.aria-label]="'est.cs.sections' | t">
+      @for (t of [['curso', 'est.course'], ['notas', 'est.cs.grades'], ['asistencia', 'est.attendance'], ['reuniones', 'est.cs.meetings']]; track t[0]) {
+        <button type="button" role="tab" [attr.aria-selected]="tab() === t[0]" (click)="tab.set($any(t[0]))">{{ t[1] | t }}</button>
+      }
+    </div>
+
+    <!-- One activity: a row that leads to the activity's own page (instructions, files and hand-in). -->
+    <ng-template #row let-a>
+      <li>
+        <a class="act-row" [routerLink]="['/estudiante/asignaturas', id(), 'actividades', a.id]">
+          <span class="act-kind" [attr.data-kind]="a.kind">{{ kind[a.kind] | t }}</span>
+          <span class="act-main">
+            <span class="act-title">{{ a.title }}</span>
+            @if (a.dueAt && a.kind !== 'material') { <small class="act-due">{{ 'est.cs.dueOn' | t: { when: when(a.dueAt) } }}</small> }
+          </span>
+          <span class="act-state">
+            @if (a.kind === 'material') {
+              <span class="muted">{{ 'est.kind.material' | t }}</span>
+            } @else if (a.mySubmission?.status === 'revisada') {
+              <span class="status" data-status="done">{{ 'est.cs.graded' | t }}{{ a.mySubmission?.score !== null ? ' · ' + grade(a.mySubmission!.score) : '' }}</span>
+            } @else if (a.mySubmission?.late) {
+              <span class="status" data-status="error">{{ 'est.cs.lateSub' | t }}</span>
+            } @else if (a.mySubmission) {
+              <span class="status" data-status="active">{{ 'est.cs.submitted' | t }}</span>
+            } @else if (past(a.dueAt)) {
+              <span class="status" data-status="error">{{ 'est.cs.notSubmitted' | t }}</span>
+            } @else {
+              <span class="muted">{{ due(a.dueAt) }}</span>
+            }
+          </span>
+        </a>
+      </li>
+    </ng-template>
+
+    <!-- One meeting, in the upcoming and earlier lists of the Reuniones tab. -->
+    <ng-template #meet let-m>
+      <li [class.is-cancelled]="m.status === 'cancelada'">
+        <span class="when">{{ when(m.startsAt) }}<small>{{ 'est.cs.minutes' | t: { count: m.durationMinutes } }}</small></span>
+        <span class="what">
+          <strong>{{ m.title }}</strong>
+          <small>{{ m.status === 'cancelada' ? ('est.cs.cancelled' | t) : (mode[m.mode] | t) + (m.mode === 'presencial' && m.location ? ' · ' + m.location : '') }}</small>
+        </span>
+        @if (m.joinUrl && m.status !== 'cancelada' && !ended(m)) {
+          <a class="btn btn--ghost btn--small" [href]="m.joinUrl" target="_blank" rel="noopener noreferrer">{{ 'est.joinMe' | t }}</a>
+        }
+      </li>
+    </ng-template>
+
+    @switch (tab()) {
+      @case ('curso') {
+        <div class="course-sections">
+          <app-disclosure [title]="'est.cs.general' | t" [meta]="general().length ? ('est.cs.itemCount' | t: { count: general().length }) : ''" [(open)]="generalOpen">
+            @if (general().length) {
+              <ul class="activities">
+                @for (a of general(); track a.id) {
+                  @if (a.kind === 'material') {
+                    <li class="material">
+                      <strong>{{ a.title }}</strong>
+                      @if (a.description) { <p class="prose">{{ a.description }}</p> }
+                      @if (a.instructions) { <p class="prose">{{ a.instructions }}</p> }
+                      @if (a.files.length) {
+                        <span class="files">
+                          @for (f of a.files; track f.id) {
+                            <a class="file-chip" [href]="fileUrl(f.id)">{{ f.name }} <small>{{ size(f.size) }}</small></a>
+                          }
+                        </span>
+                      }
+                    </li>
+                  } @else {
+                    <ng-container [ngTemplateOutlet]="row" [ngTemplateOutletContext]="{ $implicit: a }" />
+                  }
+                }
+              </ul>
+            } @else {
+              <p class="empty-note">{{ 'est.cs.noIntro' | t }}</p>
+            }
+          </app-disclosure>
+
+          @for (cut of cuts(); track cut.n) {
+            <app-disclosure [title]="cut.label" [meta]="cut.meta" [open]="isOpen(cut.n)" (openChange)="setOpen(cut.n, $event)">
+              @if (cut.items.length) {
+                <ul class="activities">
+                  @for (a of cut.items; track a.id) {
+                    <ng-container [ngTemplateOutlet]="row" [ngTemplateOutletContext]="{ $implicit: a }" />
+                  }
+                </ul>
+              } @else {
+                <p class="empty-note">{{ 'est.cs.cutEmpty' | t: { label: cut.label } }}</p>
+              }
+            </app-disclosure>
+          }
+        </div>
+      }
+      @case ('notas') {
+        <section class="panel">
+          <div class="panel-header"><div><h2>{{ 'est.cs.publishedGrades' | t }}</h2><p>{{ 'est.cs.publishedGradesLead' | t }}</p></div></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th scope="col">{{ 'est.cs.assessment' | t }}</th><th scope="col">{{ 'est.cs.date' | t }}</th><th scope="col" class="num">{{ 'est.cs.weight' | t }}</th><th scope="col" class="num">{{ 'est.cs.grade' | t }}</th></tr></thead>
+              <tbody>
+                @for (g of c.grades; track g.id) {
+                  <tr>
+                    <td><span class="person">{{ g.name }}@if (g.description) {<small>{{ g.description }}</small>}</span></td>
+                    <td class="muted">{{ date(g.dueOn) }}</td>
+                    <td class="num">{{ g.weight }} %</td>
+                    <td class="num"><strong [class.fail]="g.score !== null && g.score < c.passingGrade">{{ grade(g.score) }}</strong></td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="4" class="muted">{{ 'est.cs.noGrades' | t }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+      @case ('asistencia') {
+        <section class="panel">
+          <div class="panel-header"><div><h2>{{ 'est.attendance' | t }}</h2><p>{{ 'est.cs.sessions' | t: { count: c.attendance.sessions.length } }}</p></div></div>
+          <ul class="att-days">
+            @for (s of c.attendance.sessions; track s.date) {
+              <li [attr.data-status]="s.status"><span>{{ date(s.date) }}</span><strong>{{ att[s.status] | t }}</strong></li>
+            } @empty {
+              <li class="muted">{{ 'est.cs.noAttendance' | t }}</li>
+            }
+          </ul>
+        </section>
+      }
+      @case ('reuniones') {
+        <section class="panel">
+          <div class="panel-header"><div><h2>{{ 'est.cs.upcoming' | t }}</h2><p>{{ 'est.cs.upcomingLead' | t }}</p></div></div>
+          <ul class="meeting-list">
+            @for (m of upcomingMeetings(); track m.id) {
+              <ng-container [ngTemplateOutlet]="meet" [ngTemplateOutletContext]="{ $implicit: m }" />
+            } @empty {
+              <li class="muted">{{ 'est.cs.noMeetings' | t }}</li>
+            }
+          </ul>
+          @if (earlierMeetings().length) {
+            <div class="panel-header sub"><h2>{{ 'est.cs.earlier' | t }}</h2></div>
+            <ul class="meeting-list">
+              @for (m of earlierMeetings(); track m.id) {
+                <ng-container [ngTemplateOutlet]="meet" [ngTemplateOutletContext]="{ $implicit: m }" />
+              }
+            </ul>
+          }
+        </section>
+      }
+    }
+  } @else {
+    <div class="skeleton-block" style="height: 3rem; width: 50%"></div>
+    <div class="skeleton-block" style="height: 20rem"></div>
+  }
+</section>

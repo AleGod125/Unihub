@@ -1,0 +1,110 @@
+<section class="page" aria-labelledby="student-title">
+  @if (data.error()) {
+    <p class="error-state" role="alert">{{ 'acad.studentOutOfScope' | t }}</p>
+  } @else if (data.value(); as s) {
+    <header class="page-header">
+      <div>
+        <nav class="breadcrumb" [attr.aria-label]="'acad.route' | t"><a [routerLink]="[base, 'estudiantes']">{{ 'nav.students' | t }}</a><span aria-hidden="true">/</span><span>{{ s.code }}</span></nav>
+        <h1 id="student-title">{{ s.name }}</h1>
+        <p>{{ s.program.name }} · {{ s.faculty.name }} · {{ 'acad.semesterN' | t: { level: s.level } }} · <span class="status" [attr.data-status]="s.status">{{ 'acad.status.' + s.status | t }}</span></p>
+      </div>
+      <div class="row-actions">
+        @if (s.email) {
+          <span class="muted" style="font-size: 0.8125rem">{{ s.email }}</span>
+        }
+        <app-contact-actions [userId]="s.userId" [name]="s.name" [base]="base" />
+      </div>
+    </header>
+    @if (contact.error(); as e) {
+      <p class="form-error" role="alert">{{ e }}</p>
+    }
+
+    @if (s.alerts.length) {
+      <section class="panel alert-panel" aria-labelledby="alerts-title">
+        <div class="panel-header">
+          <div>
+            <h2 id="alerts-title">{{ 'acad.followUpTitle' | t }}</h2>
+            <p>{{ 'acad.followUpLead' | t }}</p>
+          </div>
+        </div>
+        <div class="panel-body"><app-alert-reasons [reasons]="s.alerts" /></div>
+      </section>
+    }
+
+    <div class="kpi-grid">
+      <div class="stat"><p class="label">{{ 'acad.termAverage' | t }}</p><p class="value">{{ grade(s.semesterAverage) }}<span class="unit">{{ 'acad.outOf5' | t }}</span></p></div>
+      <div class="stat"><p class="label">{{ 'acad.subjectsIn' | t: { period: s.period } }}</p><p class="value">{{ s.subjects.length }}</p></div>
+      <div class="stat"><p class="label">{{ 'acad.creditsEnrolled' | t }}</p><p class="value">{{ s.subjects.reduce((a, b) => a + b.credits, 0) }}</p></div>
+    </div>
+
+    <section class="panel" aria-labelledby="subjects-title">
+      <div class="panel-header"><h2 id="subjects-title">{{ 'acad.subjectsOf' | t: { period: s.period } }}</h2></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'acad.col.subject' | t }}</th>
+              <th scope="col">{{ 'acad.col.professor' | t }}</th>
+              <th scope="col" class="num">{{ 'acad.col.credits' | t }}</th>
+              <th scope="col" class="num">{{ 'acad.col.average' | t }}</th>
+              <th scope="col" class="num">{{ 'acad.col.final' | t }}</th>
+              <th scope="col" class="num">{{ 'acad.col.attendance' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of s.subjects; track c.sectionId) {
+              <tr>
+                <td><span class="person">{{ c.subject }}<small>{{ c.code }} · {{ 'acad.group' | t: { code: c.groupCode } }}</small></span></td>
+                <td>{{ c.professor?.name ?? ('acad.unassigned' | t) }}</td>
+                <td class="num">{{ c.credits }}</td>
+                <td class="num">{{ grade(c.average) }}</td>
+                <td class="num">{{ grade(c.finalGrade) }}</td>
+                <td class="num">{{ pct(c.attendanceRate) }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="muted">{{ 'acad.noSubjects' | t }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="timetable-title">
+      <div class="panel-header"><h2 id="timetable-title">{{ 'acad.timetable' | t }}</h2></div>
+      <div class="panel-body"><app-week-grid [blocks]="blocks()" [label]="'acad.timetableOf' | t: { name: s.name }" [emptyText]="'acad.studentNoClasses' | t" /></div>
+    </section>
+
+    @if (s.evolution.length) {
+      <div class="chart-grid two">
+        <section class="panel" [attr.aria-label]="'acad.avgEvolution' | t">
+          <div class="panel-header"><h2>{{ 'acad.avgEvolution' | t }}</h2></div>
+          <div class="panel-body">
+            <app-line-chart [label]="'acad.avgByTerm' | t" [labels]="gpaSeries().labels" [series]="gpaSeries().series" [format]="grade" [minSpan]="0.5" />
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="history-title">
+          <div class="panel-header"><h2 id="history-title">{{ 'acad.history' | t }}</h2></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th scope="col">{{ 'acad.col.term' | t }}</th><th scope="col" class="num">{{ 'acad.col.semester' | t }}</th><th scope="col">{{ 'acad.col.status' | t }}</th><th scope="col" class="num">{{ 'acad.col.average' | t }}</th><th scope="col" class="num">{{ 'acad.col.credits' | t }}</th></tr></thead>
+              <tbody>
+                @for (e of s.evolution; track e.period) {
+                  <tr>
+                    <td>{{ e.period }}</td>
+                    <td class="num">{{ e.level }}</td>
+                    <td><span class="status" [attr.data-status]="e.status">{{ 'acad.status.' + e.status | t }}</span></td>
+                    <td class="num">{{ grade(e.gpa) }}</td>
+                    <td class="num">{{ e.creditsPassed }}/{{ e.creditsAttempted }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    }
+  } @else {
+    <div class="skeleton-block" style="height: 3rem; width: 40%"></div>
+    <div class="skeleton-block" style="height: 18rem"></div>
+  }
+</section>

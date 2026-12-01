@@ -1,0 +1,111 @@
+<div class="pricing" appInView (visibleChange)="onVisible($event)">
+  <article class="plan" aria-labelledby="plan-name">
+    <h3 id="plan-name" class="plan-name">UniHub Standard</h3>
+    <p class="plan-price">
+      <span class="plan-amount">{{ price() }}</span>
+      <span class="plan-currency">COP</span>
+    </p>
+    <p class="plan-unit">{{ 'pub.plan.perUnit' | t }}</p>
+    <p class="plan-text">
+      {{ 'pub.plan.text' | t }}
+    </p>
+    <ul class="plan-includes">
+      @for (item of includes; track item; let i = $index) {
+        <li [style.--i]="i">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path pathLength="1" d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          {{ item | t }}
+        </li>
+      }
+    </ul>
+    <p class="plan-note">{{ 'pub.plan.note' | t }}</p>
+  </article>
+
+  <div class="calc">
+    <div class="calc-controls">
+      <label class="calc-label" for="students">{{ 'pub.calc.students' | t }}</label>
+      <div class="stepper">
+        <button
+          type="button"
+          class="step"
+          [attr.aria-label]="'pub.calc.minus' | t"
+          [disabled]="students() === 0"
+          (click)="nudge(-step)"
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="1.6" /></svg>
+        </button>
+        <input
+          id="students"
+          class="count"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          aria-describedby="students-hint"
+          [value]="inputText()"
+          (input)="onType($event)"
+          (focus)="onFocus($event)"
+          (blur)="onBlur()"
+          (keydown)="onKey($event)"
+        />
+        <button
+          type="button"
+          class="step"
+          [attr.aria-label]="'pub.calc.plus' | t"
+          [disabled]="atMax()"
+          (click)="nudge(step)"
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="1.6" /></svg>
+        </button>
+      </div>
+
+      <input
+        class="slider"
+        type="range"
+        min="0"
+        [max]="sliderMax"
+        [step]="step"
+        [attr.aria-label]="'pub.calc.slider' | t"
+        [attr.aria-valuetext]="valueText()"
+        [value]="students()"
+        [style.--fill]="fill()"
+        (input)="onSlide($event)"
+      />
+      <p id="students-hint" class="calc-hint">{{ 'pub.calc.hint' | t }}</p>
+
+      <div class="presets" role="group" [attr.aria-label]="'pub.calc.presets' | t">
+        @for (p of presets; track p) {
+          <button
+            type="button"
+            class="preset"
+            [attr.aria-pressed]="students() === p"
+            (click)="set(p)"
+          >
+            {{ formatCount(p) }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <dl class="results">
+      <div class="result">
+        <dt>{{ 'pub.calc.monthly' | t }}</dt>
+        <dd class="value">{{ formatCop(shown().monthly) }}<span class="cop">COP</span></dd>
+        <dd class="hint">{{ 'pub.calc.monthlyHint' | t }}</dd>
+      </div>
+      <div class="result result--main" [class.is-ticking]="ticking()">
+        <dt>{{ 'pub.calc.semester' | t }}</dt>
+        <dd class="value">{{ formatCop(shown().semester) }}<span class="cop">COP</span></dd>
+        <dd class="hint">{{ 'pub.calc.semesterHint' | t }}</dd>
+      </div>
+      <div class="result">
+        <dt>{{ 'pub.calc.annual' | t }}</dt>
+        <dd class="value">{{ formatCop(shown().annual) }}<span class="cop">COP</span></dd>
+        <dd class="hint">{{ 'pub.calc.annualHint' | t }}</dd>
+      </div>
+    </dl>
+
+    <p class="formula" aria-hidden="true">{{ formula() }}</p>
+    <p class="visually-hidden" aria-live="polite">{{ summary() }}</p>
+  </div>
+</div>

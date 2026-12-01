@@ -1,0 +1,75 @@
+<figure class="week" [attr.aria-label]="label() ?? ('ui.weekLabel' | t)">
+  @if (blocks().length === 0) {
+    <p class="week-empty">{{ emptyText() ?? ('ui.weekEmpty' | t) }}</p>
+  }
+  <div class="week-scroll" tabindex="0" [attr.aria-label]="'ui.scrollable' | t: { label: label() ?? ('ui.weekLabel' | t) }">
+    <div class="week-grid" [style.--days]="days().length">
+      <div class="week-head corner" aria-hidden="true"></div>
+      @for (day of days(); track day.weekday) {
+        <div class="week-head" [class.is-today]="day.weekday === nowLine().weekday" aria-hidden="true">{{ day.label }}</div>
+      }
+
+      <div class="week-hours" aria-hidden="true" [style.height.px]="height()">
+        @for (h of hours(); track h) {
+          <span [style.top.px]="(h - hours()[0]) * hourPx">{{ h }}:00</span>
+        }
+      </div>
+
+      @for (day of days(); track day.weekday) {
+        <div class="week-col" [class.is-today]="day.weekday === nowLine().weekday" [style.height.px]="height()" aria-hidden="true">
+          @for (h of hours(); track h) {
+            <i class="week-rule" [style.top.px]="(h - hours()[0]) * hourPx"></i>
+          }
+          @for (b of placed().get(day.weekday) ?? []; track b.id) {
+            @if (linkOf(b); as link) {
+              <a
+                class="week-block"
+                [attr.data-tone]="b.tone ?? 'default'"
+                [routerLink]="link"
+                [style.top.px]="b.top"
+                [style.height.px]="b.height"
+                [style.left]="'calc(' + (b.lane * 100) / b.lanes + '% + 3px)'"
+                [style.width]="'calc(' + 100 / b.lanes + '% - 6px)'"
+                tabindex="-1"
+              >
+                <strong>{{ b.title }}</strong>
+                <span>{{ b.startsAt }}–{{ b.endsAt }}@if (b.detail) { · {{ b.detail }}}</span>
+              </a>
+            } @else {
+              <div
+                class="week-block"
+                [attr.data-tone]="b.tone ?? 'default'"
+                [style.top.px]="b.top"
+                [style.height.px]="b.height"
+                [style.left]="'calc(' + (b.lane * 100) / b.lanes + '% + 3px)'"
+                [style.width]="'calc(' + 100 / b.lanes + '% - 6px)'"
+              >
+                <strong>{{ b.title }}</strong>
+                <span>{{ b.startsAt }}–{{ b.endsAt }}@if (b.detail) { · {{ b.detail }}}</span>
+              </div>
+            }
+          }
+          @if (day.weekday === nowLine().weekday && nowLine().top !== null) {
+            <i class="week-now" [style.top.px]="nowLine().top"></i>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- The same timetable as text, for screen readers. -->
+  <ul class="visually-hidden">
+    @for (day of days(); track day.weekday) {
+      @for (b of placed().get(day.weekday) ?? []; track b.id) {
+        <li>
+          @if (linkOf(b); as link) {
+            <a [routerLink]="link">{{ b.title }}</a>
+          } @else {
+            {{ b.title }}
+          }
+          {{ 'ui.weekSlot' | t: { day: day.name, from: b.startsAt, to: b.endsAt } }}@if (b.detail) {, {{ b.detail }}}@if (b.tone === 'conflict') { {{ 'ui.weekConflict' | t }} }
+        </li>
+      }
+    }
+  </ul>
+</figure>

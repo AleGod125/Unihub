@@ -1,0 +1,76 @@
+<section class="page" aria-labelledby="record-title">
+  <header class="page-header">
+    <div>
+      <h1 id="record-title">{{ 'est.rec.title' | t }}</h1>
+      @if (progress.value(); as p) {
+        <p>{{ 'est.rec.summary' | t: { passed: p.summary.creditsPassed, total: p.summary.creditsTotal, pct: pct(p.summary.percent) } }}</p>
+      }
+    </div>
+  </header>
+
+  @if (progress.value(); as p) {
+    <section class="panel" aria-labelledby="map-title">
+      <div class="panel-header">
+        <div><h2 id="map-title">{{ 'est.rec.map' | t }}</h2><p>{{ 'est.rec.mapLead' | t }}</p></div>
+        <ul class="legend" [attr.aria-label]="'est.rec.legend' | t">
+          @for (k of ['aprobada', 'cursando', 'no_aprobada', 'pendiente']; track k) {
+            <li [attr.data-status]="k"><i aria-hidden="true"></i>{{ status(k) }}</li>
+          }
+        </ul>
+      </div>
+      <div class="map" tabindex="0" [attr.aria-label]="'est.rec.mapAria' | t">
+        @for (level of p.levels; track level.level) {
+          <div class="map-col">
+            <h3>{{ 'est.semester' | t: { n: level.level } }}</h3>
+            @for (s of level.subjects; track s.code) {
+              <div class="map-subject" [attr.data-status]="s.status" [title]="status(s.status)">
+                <strong>{{ s.name }}</strong>
+                <span>{{ 'est.rec.cred' | t: { count: s.credits } }}@if (s.finalGrade !== null) { · {{ grade(s.finalGrade) }}}</span>
+                <span class="visually-hidden">{{ status(s.status) }}</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  } @else {
+    <div class="skeleton-block" style="height: 16rem"></div>
+  }
+
+  @if (history.value(); as h) {
+    @for (period of h; track period.period) {
+      <section class="panel" [attr.aria-labelledby]="'p-' + period.period">
+        <div class="panel-header">
+          <div>
+            <h2 [id]="'p-' + period.period">{{ period.period }}@if (period.isCurrent) { <span class="status" data-status="active">{{ 'est.rec.current' | t }}</span> }</h2>
+            <p>
+              @if (period.level) { {{ 'est.semesterN' | t: { n: period.level } }} · }
+              @if (period.status) { {{ periodStatus(period.status) }} · }
+              @if (period.gpa !== null) { {{ 'est.rec.avg' | t: { grade: grade(period.gpa) } }} · }
+              @if (period.creditsAttempted !== null) { {{ 'est.rec.creditsFrac' | t: { passed: period.creditsPassed ?? 0, total: period.creditsAttempted } }} }
+            </p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th scope="col">{{ 'est.subject' | t }}</th><th scope="col" class="num">{{ 'est.credits' | t }}</th><th scope="col" class="num">{{ 'est.finalGrade' | t }}</th><th scope="col">{{ 'est.rec.result' | t }}</th></tr></thead>
+            <tbody>
+              @for (s of period.subjects; track s.sectionId) {
+                <tr>
+                  <td><span class="person">{{ s.name }}<small>{{ s.code }}</small></span></td>
+                  <td class="num">{{ s.credits }}</td>
+                  <td class="num">{{ grade(s.finalGrade) }}</td>
+                  <td>
+                    @if (s.passed === true) { <span class="status" data-status="done">{{ 'est.st.aprobada' | t }}</span> }
+                    @else if (s.passed === false) { <span class="status" data-status="error">{{ 'est.st.no_aprobada' | t }}</span> }
+                    @else { <span class="muted">{{ 'est.rec.inProgress' | t }}</span> }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</section>

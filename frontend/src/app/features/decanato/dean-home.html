@@ -1,0 +1,33 @@
+@if (facultyId(); as fid) {
+  <app-faculty-detail [id]="fid" />
+
+  <div class="stack-gap page">
+    <section class="panel" aria-labelledby="announce-title">
+      <div class="panel-header">
+        <div><h2 id="announce-title">{{ 'rect.dean.announcements' | t }}</h2><p>{{ 'rect.dean.announcementsLead' | t }}</p></div>
+        <button type="button" class="btn btn--ghost btn--small" [attr.aria-expanded]="composing()" (click)="composing.set(!composing()); sent.set(null)">
+          {{ (composing() ? 'common.close' : 'rect.dean.announce') | t }}
+        </button>
+      </div>
+      @if (composing()) {
+        <form class="inline-panel" (submit)="$event.preventDefault(); announce()">
+          <div class="form-row">
+            <label class="field" style="flex: 1 1 18rem"><span>{{ 'rect.dean.fieldTitle' | t }}</span><input class="input" name="title" [(ngModel)]="title" maxlength="150" /></label>
+          </div>
+          <label class="field"><span>{{ 'rect.dean.fieldMessage' | t }}</span><textarea class="input textarea" name="body" rows="3" [(ngModel)]="body" maxlength="4000"></textarea></label>
+          <div class="form-row">
+            <button type="submit" class="btn btn--accent btn--small" [attr.aria-disabled]="sending()">{{ (sending() ? 'rect.dean.sending' : 'rect.dean.send') | t }}</button>
+          </div>
+          @if (error(); as e) {
+            <p class="form-error" role="alert">{{ e }}</p>
+          }
+        </form>
+      }
+      @if (sent(); as s) {
+        <p class="success-line pad" role="status">{{ s }}</p>
+      }
+    </section>
+  </div>
+} @else {
+  <p class="error-state" role="alert">{{ 'rect.dean.noFaculty' | t }}</p>
+}

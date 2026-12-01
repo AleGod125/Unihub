@@ -1,0 +1,162 @@
+<section class="page" aria-labelledby="new-adm-title">
+  @if (result(); as r) {
+    <header class="page-header">
+      <div>
+        <h1 id="new-adm-title">{{ 'adm.done.title' | t }}</h1>
+        <p>{{ 'adm.done.lead' | t: { name: r.name } }}</p>
+      </div>
+    </header>
+    <section class="panel done" aria-live="polite">
+      <div class="panel-body credentials">
+        <div class="cred">
+          <span class="cred-label">{{ 'adm.done.email' | t }}</span>
+          <strong class="cred-value">{{ r.institutionalEmail }}</strong>
+          <button type="button" class="btn btn--ghost btn--small" (click)="copy(r.institutionalEmail)">{{ (copied() === r.institutionalEmail ? 'adm.done.copied' : 'adm.done.copy') | t }}</button>
+        </div>
+        <div class="cred">
+          <span class="cred-label">{{ 'adm.done.code' | t }}</span>
+          <strong class="cred-value mono">{{ r.activationCode }}</strong>
+          <button type="button" class="btn btn--ghost btn--small" (click)="copy(r.activationCode)">{{ (copied() === r.activationCode ? 'adm.done.copied' : 'adm.done.copy') | t }}</button>
+        </div>
+        <p class="mail-status" [attr.data-status]="r.email.status" role="status">{{ ('adm.mail.' + r.email.status) | t: { to: r.email.to ?? '' } }}</p>
+        <p class="cred-note">{{ 'adm.done.note' | t }}</p>
+        <dl class="facts">
+          <div><dt>{{ 'adm.col.program' | t }}</dt><dd>{{ r.program.name }}</dd></div>
+          <div><dt>{{ 'adm.done.studentCode' | t }}</dt><dd>{{ r.studentCode }}</dd></div>
+          <div><dt>{{ 'adm.col.document' | t }}</dt><dd>{{ r.documentType }} {{ r.documentNumber }}</dd></div>
+        </dl>
+      </div>
+      <div class="panel-footer">
+        <a class="btn btn--ghost" [routerLink]="['/admisiones/registro', r.id]">{{ 'adm.done.view' | t }}</a>
+        <button type="button" class="btn btn--accent" (click)="another()">{{ 'adm.done.another' | t }}</button>
+      </div>
+    </section>
+  } @else {
+    <header class="page-header">
+      <div>
+        <h1 id="new-adm-title">{{ 'adm.nav.new' | t }}</h1>
+        <p>{{ 'adm.new.lead' | t }}</p>
+      </div>
+    </header>
+
+    <ol class="stepper" [attr.aria-label]="'adm.new.steps' | t">
+      @for (s of steps; track s; let i = $index) {
+        <li [class.is-current]="step() === i" [class.is-done]="step() > i" [attr.aria-current]="step() === i ? 'step' : null">
+          <button type="button" (click)="go(i)" [disabled]="i > step()">
+            <span class="num" aria-hidden="true">{{ step() > i ? '✓' : i + 1 }}</span>
+            <span class="name">{{ s | t }}</span>
+          </button>
+        </li>
+      }
+    </ol>
+
+    @if (error(); as e) {
+      <p class="form-error" role="alert">{{ e }}</p>
+    }
+
+    <section class="panel">
+      @switch (step()) {
+        @case (0) {
+          <form class="panel-body grid" (submit)="$event.preventDefault(); next()" novalidate>
+            <label class="field">
+              <span>{{ 'adm.f.fullName' | t }}</span>
+              <input class="input" name="fullName" autocomplete="off" [placeholder]="'adm.f.fullNamePlaceholder' | t" [ngModel]="model().fullName" (ngModelChange)="set('fullName', $event)" [attr.aria-invalid]="shown('fullName', 0) ? 'true' : null" />
+              @if (shown('fullName', 0); as m) { <small class="field-error">{{ m | t }}</small> }
+            </label>
+            <div class="two doc">
+              <label class="field">
+                <span>{{ 'adm.f.documentType' | t }}</span>
+                <select class="select" name="documentType" [ngModel]="model().documentType" (ngModelChange)="set('documentType', $event)">
+                  <option value="CC">{{ 'adm.doc.CC' | t }}</option>
+                  <option value="TI">{{ 'adm.doc.TI' | t }}</option>
+                  <option value="CE">{{ 'adm.doc.CE' | t }}</option>
+                  <option value="PA">{{ 'adm.doc.PA' | t }}</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>{{ 'adm.f.documentNumber' | t }}</span>
+                <input class="input" name="documentNumber" inputmode="numeric" autocomplete="off" [ngModel]="model().documentNumber" (ngModelChange)="set('documentNumber', $event)" [attr.aria-invalid]="shown('documentNumber', 0) ? 'true' : null" />
+                @if (shown('documentNumber', 0); as m) { <small class="field-error">{{ m | t }}</small> }
+              </label>
+            </div>
+            <div class="two">
+              <label class="field">
+                <span>{{ 'adm.f.phone' | t }}</span>
+                <input class="input" name="phone" type="tel" inputmode="tel" autocomplete="off" [ngModel]="model().phone" (ngModelChange)="set('phone', $event)" [attr.aria-invalid]="shown('phone', 0) ? 'true' : null" />
+                @if (shown('phone', 0); as m) { <small class="field-error">{{ m | t }}</small> }
+              </label>
+              <label class="field">
+                <span>{{ 'adm.f.email' | t }}</span>
+                <input class="input" name="contactEmail" type="email" autocomplete="off" [ngModel]="model().contactEmail" (ngModelChange)="set('contactEmail', $event)" [attr.aria-invalid]="shown('contactEmail', 0) ? 'true' : null" />
+                @if (shown('contactEmail', 0); as m) { <small class="field-error">{{ m | t }}</small> }
+              </label>
+            </div>
+            <label class="field">
+              <span>{{ 'adm.f.program' | t }}@if (options.value(); as o) { <em> · {{ 'adm.f.period' | t: { code: o.period.code } }}</em> }</span>
+              <select class="select" name="programId" [ngModel]="model().programId" (ngModelChange)="set('programId', $event)" [attr.aria-invalid]="shown('programId', 0) ? 'true' : null">
+                <option value="">{{ 'adm.f.pickProgram' | t }}</option>
+                @for (p of options.value()?.programs ?? []; track p.id) {
+                  <option [value]="p.id">{{ p.name }}</option>
+                }
+              </select>
+              @if (shown('programId', 0); as m) { <small class="field-error">{{ m | t }}</small> }
+            </label>
+            <button type="submit" class="submit-hidden" tabindex="-1" aria-hidden="true"></button>
+          </form>
+        }
+        @case (1) {
+          <div class="panel-body shots">
+            <app-camera-capture kind="document" [label]="'adm.shot.front' | t" [initial]="front()" (captured)="front.set($event)" />
+            @if (shown('front', 1); as m) { <p class="field-error step-error" tabindex="-1">{{ m | t }}</p> }
+            @if (front()) {
+              <app-camera-capture kind="document" [label]="'adm.shot.back' | t" [initial]="back()" (captured)="back.set($event)" />
+            } @else {
+              <p class="locked">{{ 'adm.shot.backLocked' | t }}</p>
+            }
+            @if (shown('back', 1); as m) { <p class="field-error step-error" tabindex="-1">{{ m | t }}</p> }
+            @if (options.value()?.allowSkipPhotos) {
+              <button type="button" class="btn btn--ghost btn--small skip" (click)="skip('document')">{{ 'adm.skip.document' | t }}</button>
+            }
+          </div>
+        }
+        @case (2) {
+          <div class="panel-body shots">
+            <app-camera-capture kind="face" [label]="'adm.shot.face' | t" [initial]="face()" (captured)="face.set($event)" />
+            @if (shown('face', 2); as m) { <p class="field-error step-error" tabindex="-1">{{ m | t }}</p> }
+            @if (options.value()?.allowSkipPhotos) {
+              <button type="button" class="btn btn--ghost btn--small skip" (click)="skip('face')">{{ 'adm.skip.face' | t }}</button>
+            }
+          </div>
+        }
+        @case (3) {
+          <div class="panel-body review">
+            <dl class="facts">
+              <div><dt>{{ 'adm.col.person' | t }}</dt><dd>{{ model().fullName }}</dd></div>
+              <div><dt>{{ 'adm.col.document' | t }}</dt><dd>{{ model().documentType }} {{ model().documentNumber }}</dd></div>
+              <div><dt>{{ 'adm.f.phone' | t }}</dt><dd>{{ model().phone }}</dd></div>
+              <div><dt>{{ 'adm.f.email' | t }}</dt><dd>{{ model().contactEmail }}</dd></div>
+              <div><dt>{{ 'adm.col.program' | t }}</dt><dd>{{ programName(model().programId) }}</dd></div>
+            </dl>
+            <div class="thumbs">
+              @for (p of thumbs(); track p.label) {
+                <figure>
+                  @if (previewOf(p.file); as url) { <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" [src]="url" [alt]="p.label | t" /> } @else { <span class="skipped">{{ 'adm.shot.skipped' | t }}</span> }
+                  <figcaption>{{ p.label | t }}</figcaption>
+                </figure>
+              }
+            </div>
+            <p class="cred-note">{{ 'adm.review.note' | t }}</p>
+          </div>
+        }
+      }
+      <div class="panel-footer">
+        <button type="button" class="btn btn--ghost" [disabled]="step() === 0" (click)="go(step() - 1)">{{ 'adm.back' | t }}</button>
+        @if (step() < 3) {
+          <button type="button" class="btn btn--accent" (click)="next()">{{ 'common.next' | t }}</button>
+        } @else {
+          <button type="button" class="btn btn--accent" [attr.aria-disabled]="sending()" (click)="submit()">{{ (sending() ? 'adm.sending' : 'adm.submit') | t }}</button>
+        }
+      </div>
+    </section>
+  }
+</section>

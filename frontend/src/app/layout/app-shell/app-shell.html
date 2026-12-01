@@ -1,0 +1,154 @@
+<a class="skip-link" href="#area" (click)="$event.preventDefault(); area.focus()">{{ 'shell.skip' | t }}</a>
+
+<aside class="side" id="navegacion" [attr.aria-label]="'shell.navigation' | t">
+  <div class="side-brand">
+    <app-brand-mark [size]="24" />
+    <span class="uni">{{ auth.me()?.university?.shortName }}</span>
+  </div>
+
+  <p class="side-role">{{ roleLabel() | t }}</p>
+
+  <nav>
+    <ul class="side-nav">
+      @for (item of nav; track item.path) {
+        <li>
+          <a
+            [routerLink]="item.path"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: !!item.exact }"
+            ariaCurrentWhenActive="page"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="item.icon" /></svg>
+            {{ item.label | t }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  @if (otherSpaces().length) {
+    <div class="side-switch">
+      <p class="side-role">{{ 'shell.switchSpace' | t }}</p>
+      @for (space of otherSpaces(); track space.path) {
+        <a [routerLink]="space.path">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5h9l-2.5-2.5M13 10.5H4l2.5 2.5" /></svg>
+          {{ space.label | t }}
+        </a>
+      }
+    </div>
+  }
+
+  @if (adminTargets().length) {
+    <div class="side-switch">
+      <label class="side-role" for="admin-switch">{{ 'admin.switch' | t }}</label>
+      <select id="admin-switch" class="select" #adminSelect (change)="switchAdmin(adminSelect.value); adminSelect.value = ''">
+        <option value="" selected>{{ 'admin.pick' | t }}</option>
+        @for (acc of adminTargets(); track acc.email + acc.role) {
+          <option [value]="acc.email + '|' + acc.role">{{ acc.name }} · {{ roleKeys[acc.role] | t }}{{ acc.scope ? ' · ' + acc.scope : '' }}</option>
+        }
+      </select>
+    </div>
+  }
+
+  @if (devAccounts().length) {
+    <div class="side-switch">
+      <label class="side-role" for="dev-switch">{{ 'shell.devSwitch' | t }}</label>
+      <select id="dev-switch" class="select" #devSelect (change)="switchDev(devSelect.value); devSelect.value = ''">
+        <option value="" selected>{{ 'shell.devPick' | t }}</option>
+        @for (acc of devAccounts(); track acc.email + acc.role) {
+          <option [value]="acc.email + '|' + acc.role">{{ acc.name }} · {{ roleKeys[acc.role] | t }}</option>
+        }
+      </select>
+    </div>
+  }
+
+  <div class="side-switch">
+    <a [routerLink]="[base, 'configuracion']" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M2.5 5h6.5M12.5 5h1M2.5 11h1M7 11h6.5" />
+        <circle cx="10.75" cy="5" r="1.75" />
+        <circle cx="5.25" cy="11" r="1.75" />
+      </svg>
+      {{ 'nav.settings' | t }}
+    </a>
+  </div>
+
+  <div class="side-user">
+    <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+    <div class="who">
+      <strong>{{ auth.me()?.user?.name }}</strong>
+      <small>{{ auth.me()?.user?.email }}</small>
+    </div>
+    <button type="button" class="icon-btn" (click)="signOut()" [attr.aria-label]="'shell.signOut' | t" [attr.title]="'shell.signOut' | t">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M6 3H3.5A1.5 1.5 0 0 0 2 4.5v7A1.5 1.5 0 0 0 3.5 13H6M10.5 11 13.5 8l-3-3M13.5 8H6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+  </div>
+</aside>
+
+<div class="scrim" aria-hidden="true" (click)="navOpen.set(false)"></div>
+
+@if (impersonatedBy(); as admin) {
+  <aside class="impersonation-banner" role="status" aria-live="polite">
+    <span>{{ 'admin.banner' | t: { name: auth.me()?.user?.name ?? '', role: (roleLabel() | t) } }}</span>
+    <button type="button" class="btn btn--light btn--small" (click)="backToAdmin()">{{ 'admin.backToAdmin' | t }}</button>
+  </aside>
+}
+
+@if (liveToast(); as live) {
+  <aside class="live-toast" role="status" aria-live="polite">
+    <span class="live-dot" aria-hidden="true"></span>
+    <div class="live-text">
+      <strong>{{ 'shell.live.title' | t: { subject: live.subject } }}</strong>
+      <small>{{ live.hostName ? ('shell.live.body' | t: { name: live.hostName }) : ('shell.live.bodyNoHost' | t) }}</small>
+    </div>
+    <a class="btn btn--light btn--small" [routerLink]="live.joinUrl" (click)="liveToast.set(null)">{{ 'shell.live.enter' | t }}</a>
+    <button type="button" class="icon-btn" (click)="liveToast.set(null)" [attr.aria-label]="'common.close' | t">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+    </button>
+  </aside>
+}
+
+<div class="main">
+  <header class="top">
+    <button
+      type="button"
+      class="icon-btn menu"
+      aria-controls="navegacion"
+      [attr.aria-expanded]="navOpen()"
+      [attr.aria-label]="'shell.openNav' | t"
+      (click)="navOpen.set(!navOpen())"
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+    </button>
+    <span class="top-uni">{{ auth.me()?.university?.name }}</span>
+    <div class="top-actions">
+      @if (showPeriod) {
+        <app-period-select />
+      }
+      <a class="icon-btn" [routerLink]="[base, 'mensajes']" [attr.aria-label]="'nav.messages' | t" [attr.title]="'nav.messages' | t">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 13.5 4v5.5A1.5 1.5 0 0 1 12 11H6.5l-3 2.5V11H4A1.5 1.5 0 0 1 2.5 9.5V4Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /></svg>
+      </a>
+      <app-notification-bell />
+    </div>
+  </header>
+
+  <main class="area" id="area" #area tabindex="-1">
+    @if (showPeriod && periods.none()) {
+      <section class="page">
+        <header class="page-header">
+          <div>
+            <h1>{{ 'shell.noPeriodTitle' | t }}</h1>
+            <p>{{ 'shell.noPeriodLead' | t }}</p>
+          </div>
+        </header>
+        <p class="error-state" role="alert">
+          {{ 'shell.noPeriodBody' | t }}
+        </p>
+      </section>
+    } @else {
+      <router-outlet />
+    }
+  </main>
+</div>

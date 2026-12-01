@@ -1,0 +1,91 @@
+<div class="attendance">
+  <aside class="panel sessions" [attr.aria-label]="'doc.att.sessionsAria' | t">
+    <div class="panel-header"><h2>{{ 'doc.att.sessions' | t }}</h2></div>
+    <form class="open-session" (submit)="$event.preventDefault(); openDate()">
+      <label class="field"><span>{{ 'doc.att.classDate' | t }}</span><input class="input" type="date" [value]="newDate" (input)="newDate = $any($event.target).value" /></label>
+      <button type="submit" class="btn btn--light btn--small">{{ 'doc.att.take' | t }}</button>
+    </form>
+    <ul>
+      @for (s of sessions.value() ?? []; track s.id) {
+        <li>
+          <button type="button" [class.is-active]="sheet()?.id === s.id" (click)="open(s.id)">
+            <span>{{ longDay(s.date) }}</span>
+            <small>{{ 'doc.att.records' | t: { count: s.recorded } }}@if (s.absent) { · {{ 'doc.att.absentN' | t: { count: s.absent } }}}</small>
+          </button>
+        </li>
+      } @empty {
+        <li class="muted pad">{{ 'doc.att.noSessions' | t }}</li>
+      }
+    </ul>
+  </aside>
+
+  <section class="panel sheet" aria-live="polite">
+    @if (sheet(); as s) {
+      <div class="panel-header">
+        <div>
+          <h2>{{ longDay(s.date) }}</h2>
+          <p>
+            {{ 'doc.att.summary' | t: { p: counts()['presente'], t: counts()['tarde'], j: counts()['justificada'], a: counts()['ausente'] } }}
+            @if (unmarked() > 0) { · <strong>{{ 'doc.att.unmarked' | t: { count: unmarked() } }}</strong> }
+          </p>
+        </div>
+        @if (s.canEdit) {
+          <button type="button" class="btn btn--ghost btn--small" (click)="allPresent()">{{ 'doc.att.markRest' | t }}</button>
+        }
+      </div>
+      @if (s.canEdit) {
+        <p class="kbd-hint">{{ 'doc.att.kbdHint' | t }}</p>
+      }
+      <ul class="roll">
+        @for (st of s.students; track st.enrollmentId; let i = $index) {
+          <li [attr.data-state]="marks()[st.enrollmentId] ?? 'none'">
+            <span class="person">{{ st.name }}<small>{{ st.code }}</small></span>
+            <div
+              class="toggle"
+              role="radiogroup"
+              [attr.aria-label]="'doc.att.rowAria' | t: { name: st.name }"
+              tabindex="0"
+              [attr.data-row]="i"
+              (keydown)="s.canEdit && onKey($event, st.enrollmentId, i)"
+            >
+              @for (state of states; track state.id) {
+                <button
+                  type="button"
+                  role="radio"
+                  tabindex="-1"
+                  [attr.aria-checked]="marks()[st.enrollmentId] === state.id"
+                  [attr.data-kind]="state.id"
+                  [disabled]="!s.canEdit"
+                  [title]="state.key | t"
+                  (click)="mark(st.enrollmentId, state.id)"
+                >
+                  <span aria-hidden="true">{{ shortKey(state.key) }}</span><span class="visually-hidden">{{ state.key | t }}</span>
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+      @if (s.canEdit) {
+        <div class="save-bar">
+          @if (message(); as m) {
+            <p class="success-line" role="status">{{ m }}</p>
+          }
+          @if (error(); as e) {
+            <p class="form-error" role="alert">{{ e }}</p>
+          }
+          <span class="muted">{{ dirty() ? ('doc.att.dirty' | t: { count: dirty() }) : ('doc.att.clean' | t) }}</span>
+          <button type="button" class="btn btn--accent btn--small" [attr.aria-disabled]="saving() || unmarked() === s.students.length" (click)="save()">{{ (saving() ? 'doc.saving' : 'doc.att.save') | t }}</button>
+        </div>
+      }
+    } @else {
+      <div class="empty">
+        <strong>{{ 'doc.att.emptyTitle' | t }}</strong>
+        {{ 'doc.att.emptyBody' | t }}
+        @if (error(); as e) {
+          <p class="form-error" role="alert">{{ e }}</p>
+        }
+      </div>
+    }
+  </section>
+</div>

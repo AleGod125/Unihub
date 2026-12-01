@@ -1,0 +1,293 @@
+// Semester validation: the verdict first, then what it costs, then what is still pending.
+.standing {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+
+  --tone: var(--accent-rgb);
+
+  &[data-standing='promovido'],
+  &[data-standing='nuevo'] {
+    --tone: var(--success-rgb);
+  }
+
+  &[data-standing='repite'] {
+    --tone: var(--danger-rgb);
+  }
+}
+
+.verdict {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid rgb(var(--tone) / 0.4);
+  border-radius: 12px;
+  background: linear-gradient(100deg, rgb(var(--tone) / 0.12), rgb(var(--tone) / 0.03));
+  animation: verdict-in 240ms var(--ease) both;
+
+  > svg {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0.5rem;
+    border-radius: 50%;
+    background: rgb(var(--tone) / 0.16);
+    fill: none;
+    stroke: rgb(var(--tone));
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+
+  h2 {
+    margin-top: 0.125rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .verdict-text p:last-child {
+    margin-top: 0.25rem;
+    max-width: 52rem;
+    font-size: 0.8125rem;
+    color: var(--text-2);
+  }
+}
+
+.levels {
+  display: flex;
+  gap: 0.75rem;
+
+  div {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 7rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgb(var(--bg-rgb) / 0.4);
+  }
+
+  dt {
+    font-size: 0.6875rem;
+    color: var(--text-3);
+  }
+
+  dd {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.cost {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  gap: 0.75rem 1.5rem;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--bg-raised);
+
+  h3 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .cost-copy p {
+    margin-top: 0.375rem;
+    max-width: 44rem;
+    font-size: 0.8125rem;
+    color: var(--text-2);
+  }
+
+  .cost-note {
+    grid-column: 1 / -1;
+    font-size: 0.75rem;
+    color: var(--text-3);
+  }
+}
+
+.cost-rows {
+  display: grid;
+  align-content: start;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4375rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8125rem;
+  }
+
+  dt {
+    color: var(--text-2);
+  }
+
+  dd {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .total {
+    border-bottom: 0;
+    padding-top: 0.625rem;
+    font-weight: 600;
+
+    dt {
+      color: var(--text);
+    }
+
+    dd {
+      font-size: 1.0625rem;
+      color: var(--accent-bright);
+    }
+  }
+}
+
+// Color and a word, never color alone.
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(var(--ink-rgb) / 0.06);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-2);
+
+  &::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &[data-status='aprobada'] {
+    background: rgb(var(--success-rgb) / 0.12);
+    color: var(--success);
+  }
+
+  &[data-status='perdida'] {
+    background: rgb(var(--danger-rgb) / 0.12);
+    color: var(--danger);
+  }
+
+  &[data-status='pendiente'],
+  &[data-status='sin_cursar'] {
+    background: var(--accent-soft);
+    color: var(--accent-bright);
+  }
+}
+
+.pending-list {
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    box-shadow: inset 2px 0 0 rgb(var(--tone) / 0.7);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .person {
+    display: grid;
+    min-width: 0;
+    font-size: 0.875rem;
+
+    small {
+      font-size: 0.75rem;
+      color: var(--text-3);
+    }
+  }
+}
+
+.none {
+  padding: 1rem 1.25rem 1.25rem;
+  font-size: 0.8125rem;
+  color: var(--text-3);
+}
+
+.pending .panel-header p {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--text-2);
+}
+
+.note {
+  font-size: 0.8125rem;
+  color: var(--text-2);
+}
+
+.next {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+
+  .reason {
+    font-size: 0.8125rem;
+    color: var(--text-3);
+  }
+}
+
+:host {
+  display: block;
+}
+
+.page > app-enrollment-steps {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+@keyframes verdict-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (max-width: 800px) {
+  .verdict {
+    grid-template-columns: auto minmax(0, 1fr);
+
+    .levels {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .cost {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pending-list li {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verdict {
+    animation: none;
+  }
+}
+
+.credited {
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--text-3);
+}

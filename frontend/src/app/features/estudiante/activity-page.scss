@@ -1,0 +1,69 @@
+// The brief, then the student's hand-in, each at full width.
+.act-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.act-kind {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 6px;
+  background: rgb(var(--ink-rgb) / 0.05);
+  font-size: 0.75rem;
+  color: var(--text-2);
+}
+
+.brief,
+.sub {
+  display: grid;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+
+.instructions {
+  white-space: pre-wrap;
+  color: var(--text);
+}
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.muted {
+  color: var(--text-3);
+}
+
+.small {
+  font-size: 0.75rem;
+}
+
+.feedback {
+  padding: 0.625rem 0.75rem;
+  border-radius: 8px;
+  background: rgb(var(--success-rgb) / 0.07);
+
+  strong {
+    color: var(--text);
+  }
+
+  p {
+    margin-top: 0.25rem;
+  }
+}
+
+.submit-form {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}

@@ -1,0 +1,101 @@
+<section class="page" aria-labelledby="standing-page-title">
+  <header class="page-header">
+    <div>
+      <h1 id="standing-page-title">{{ 'est.prog.step1' | t }}</h1>
+      @if (offer.value(); as o) {
+        <p>{{ o.program.name }}@if (o.period) { · {{ 'est.period' | t: { code: o.period.code } }}}</p>
+      }
+    </div>
+    <a class="btn btn--ghost btn--small" routerLink="/estudiante/notas">{{ 'est.prog.viewGrades' | t }}</a>
+  </header>
+
+  <app-enrollment-steps [current]="1" />
+
+  @if (offer.error() || standing.error()) {
+    <p class="error-state" role="alert">{{ 'est.en.loadError' | t }}</p>
+  } @else if (offer.value(); as o) {
+    @if (standing.value(); as st) {
+      <section class="standing" [attr.data-standing]="st.standing" aria-labelledby="standing-title">
+        <div class="verdict" role="status">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            @switch (st.standing) {
+              @case ('repite') { <path d="M12 8v5M12 16.5v.01M10.3 4.2 2.9 17a2 2 0 0 0 1.7 3h14.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z" /> }
+              @case ('nivelacion') { <path d="M12 19V5M6 11l6-6 6 6" /> }
+              @default { <path d="M5 12.5l4.5 4.5L19 7.5" /> }
+            }
+          </svg>
+          <div class="verdict-text">
+            <p class="eyebrow" id="standing-title">{{ 'est.prog.title' | t }}</p>
+            <h2>{{ ('est.prog.' + st.standing + '.title') | t: { n: st.nextLevel } }}</h2>
+            <p>{{ ('est.prog.' + st.standing + '.body') | t: { n: st.nextLevel, level: st.level, max: st.maxNivelacion, subjects: ('est.subjectCount' | t: { count: st.lost.length }) } }}</p>
+          </div>
+          @if (st.standing !== 'nuevo') {
+            <dl class="levels">
+              <div><dt>{{ 'est.prog.level' | t }}</dt><dd>{{ 'est.prog.levelValue' | t: { n: st.level } }}</dd></div>
+              <div><dt>{{ 'est.prog.upTo' | t }}</dt><dd>{{ 'est.prog.levelValue' | t: { n: st.allowedLevel } }}</dd></div>
+            </dl>
+          }
+        </div>
+
+        @if (st.standing === 'nivelacion') {
+          <div class="cost" role="group" [attr.aria-label]="'est.prog.cost.title' | t">
+            <div class="cost-copy">
+              <h3>{{ 'est.prog.cost.title' | t }}</h3>
+              <p>{{ 'est.prog.cost.what' | t }}</p>
+            </div>
+            <dl class="cost-rows">
+              <div><dt>{{ 'est.prog.cost.credits' | t }}</dt><dd>{{ st.creditsLost }}</dd></div>
+              <div><dt>{{ 'est.prog.cost.perCredit' | t }}</dt><dd>{{ cop(st.pricePerCredit) }}</dd></div>
+              <div class="total"><dt>{{ 'est.prog.cost.total' | t }}</dt><dd>{{ cop(st.extraAmount) }}</dd></div>
+            </dl>
+            <p class="cost-note">@if (st.dueOn) { {{ 'est.prog.cost.due' | t: { date: date(st.dueOn) } }} · }{{ 'est.prog.cost.note' | t }}</p>
+          </div>
+        }
+
+        <section class="panel pending" aria-labelledby="pending-title">
+          <div class="panel-header">
+            <div>
+              <h2 id="pending-title">{{ 'est.prog.pendingTitle' | t }}</h2>
+              @if (st.lost.length) { <p>{{ 'est.prog.pendingLead' | t }}</p> }
+            </div>
+          </div>
+          @if (st.lost.length) {
+            <ul class="pending-list">
+              @for (r of st.lost; track r.id) {
+                <li>
+                  <span class="person">{{ r.name }}<small>{{ r.code }} · {{ 'est.creditsCount' | t: { count: r.credits } }} · {{ 'est.prog.levelValue' | t: { n: r.level } }}</small></span>
+                  <span class="mark" [attr.data-status]="r.status">{{ ('est.prog.st.' + r.status) | t }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="none">{{ 'est.prog.noPending' | t }}</p>
+          }
+          @if (st.credited) { <p class="credited">{{ 'est.prog.credited' | t: { count: st.credited } }}</p> }
+        </section>
+      </section>
+
+      @if (!o.open) {
+        <div class="panel empty">
+          <strong>{{ 'est.en.closed' | t }}</strong>
+          {{ 'est.en.closedBody' | t }}
+        </div>
+      } @else if (o.confirmed.length) {
+        <p class="note">{{ 'est.en.alreadyDone' | t: { code: o.period?.code ?? '' } }}</p>
+      }
+
+      <div class="next">
+        @if (o.open && !o.blocked) {
+          <a class="btn btn--accent" routerLink="/estudiante/matricula/asignaturas">{{ (st.standing === 'nuevo' ? 'est.prog.continueAuto' : 'est.prog.continue') | t }}</a>
+        } @else {
+          <button type="button" class="btn btn--accent" aria-disabled="true" aria-describedby="next-reason">{{ 'est.prog.continue' | t }}</button>
+          <p id="next-reason" class="reason">{{ o.blocked ?? ('est.prog.disabledClosed' | t) }}</p>
+        }
+      </div>
+    } @else {
+      <div class="skeleton-block" style="height: 18rem"></div>
+    }
+  } @else {
+    <div class="skeleton-block" style="height: 18rem"></div>
+  }
+</section>

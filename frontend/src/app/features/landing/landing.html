@@ -1,0 +1,254 @@
+<!-- Hero -->
+<section class="hero" #hero appInView>
+  <div class="container hero-copy">
+    <h1 class="hero-title" [attr.aria-label]="title()">
+      @for (word of headline(); track $index) {
+        <span class="word" aria-hidden="true" [style.--i]="$index">{{ word }}</span>{{ ' ' }}
+      }
+    </h1>
+    <p class="hero-lede">
+      {{ 'pub.hero.lede' | t }}
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn--light" routerLink="/acceso">
+        {{ 'pub.hero.cta' | t }}
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </a>
+      <a class="btn btn--ghost" routerLink="/" fragment="plataforma">{{ 'pub.hero.learn' | t }}</a>
+    </div>
+  </div>
+
+  <div class="container stage-wrap">
+    <div class="stage" #stage>
+      <app-product-frame class="frame-host" />
+
+      <ul class="chips" aria-hidden="true">
+        @for (m of modules; track m.id; let i = $index) {
+          <li
+            #chip
+            class="chip-pos"
+            [attr.data-module]="m.id"
+            [style.--x.%]="m.x"
+            [style.--y.%]="m.y"
+          >
+            <span class="chip" [style.--i]="i">
+              <span class="chip-dot"></span>
+              {{ m.label | t }}
+            </span>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Problema -->
+<section class="section" appInView>
+  <div class="container split">
+    <div class="rise">
+      <h2 class="section-title">{{ 'pub.problem.title' | t }}</h2>
+      <p class="section-lede">
+        {{ 'pub.problem.lede' | t }}
+      </p>
+    </div>
+    <div class="problem">
+      <ul class="quote-list" [attr.aria-label]="'pub.problem.questions' | t">
+        @for (q of questions; track q.text; let i = $index) {
+          <li [style.--sx.px]="q.x" [style.--sy.px]="q.y" [style.--sr.deg]="q.r" [style.--i]="i">
+            {{ q.text | t }}
+          </li>
+        }
+      </ul>
+      <ul class="systems">
+        @for (s of systems; track s.name; let i = $index) {
+          <li [style.--i]="i">
+            <span class="system-name">{{ s.name | t }}</span>
+            <span class="system-holds">{{ s.holds | t }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Plataforma -->
+<section class="section" id="plataforma" appInView>
+  <div class="container">
+    <div class="rise">
+      <h2 class="section-title">{{ 'pub.platform.title' | t }}</h2>
+      <p class="section-lede">
+        {{ 'pub.platform.lede' | t }}
+      </p>
+    </div>
+
+    <ul class="bento">
+      @for (pillar of pillars; track pillar.name; let i = $index) {
+        <li
+          class="bento-card"
+          [class.bento-card--wide]="i === 0"
+          [style.--i]="i"
+          (pointermove)="spotlight($event)"
+        >
+          <div class="bento-visual" aria-hidden="true">
+            @switch (i) {
+              @case (0) {
+                <div class="viz-tasks">
+                  @for (n of [0, 1, 2, 3]; track n) {
+                    <div class="viz-task" [style.--i]="n">
+                      <span class="viz-check"></span><span class="sk"></span>
+                    </div>
+                  }
+                </div>
+              }
+              @case (1) {
+                <div class="viz-week">
+                  @for (n of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; track n) {
+                    <span class="viz-slot" [style.--i]="n"></span>
+                  }
+                </div>
+              }
+              @case (2) {
+                <div class="viz-chat">
+                  <span class="bubble" style="--i: 0"></span>
+                  <span class="bubble bubble--own" style="--i: 1"></span>
+                  <span class="bubble bubble--typing" style="--i: 2">
+                    <span></span><span></span><span></span>
+                  </span>
+                </div>
+              }
+            }
+          </div>
+          <h3 class="bento-title">{{ pillar.name | t }}</h3>
+          <p class="bento-text">{{ pillar.summary | t }}</p>
+          <ul class="chips-inline">
+            @for (item of pillar.items; track item) {
+              <li>{{ item | t }}</li>
+            }
+          </ul>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- Roles -->
+<section class="section" id="roles" appInView>
+  <div class="container">
+    <div class="rise">
+      <h2 class="section-title">{{ 'pub.roles.title' | t }}</h2>
+      <p class="section-lede">
+        {{ 'pub.roles.lede' | t }}
+      </p>
+    </div>
+
+    <div class="tabs" role="tablist" [attr.aria-label]="'pub.roles.tabs' | t">
+      <span
+        class="tab-indicator"
+        aria-hidden="true"
+        [style.width.px]="tabIndicator().w"
+        [style.transform]="'translateX(' + tabIndicator().x + 'px)'"
+      ></span>
+      @for (item of roles; track item.id; let i = $index) {
+        <button
+          #tab
+          type="button"
+          role="tab"
+          class="tab"
+          [id]="'tab-' + item.id"
+          [attr.aria-selected]="item.id === role().id"
+          aria-controls="panel-roles"
+          [attr.tabindex]="item.id === role().id ? 0 : -1"
+          (click)="selectRole(item)"
+          (keydown)="onTabKey($event, i)"
+        >
+          {{ item.name | t }}
+        </button>
+      }
+    </div>
+
+    <div class="role-panel" id="panel-roles" role="tabpanel" [attr.aria-labelledby]="'tab-' + role().id">
+      <div class="role-copy" [class.is-swapping]="swapping()">
+        <p class="role-scope">{{ role().scope | t }}</p>
+        <ul class="role-list">
+          @for (item of role().manages; track $index; let i = $index) {
+            <li [style.--i]="i">{{ item | t }}</li>
+          }
+        </ul>
+      </div>
+      <ol class="scope" [attr.aria-label]="'pub.roles.scope' | t">
+        @for (level of structure; track level; let i = $index) {
+          <li [class.is-in-scope]="inScope(i)" [style.--i]="i">
+            <span class="scope-dot" aria-hidden="true"></span>
+            {{ level | t }}
+            @if (!inScope(i)) {
+              <span class="visually-hidden">{{ 'pub.roles.outOfScope' | t }}</span>
+            }
+          </li>
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- Datos -->
+<section class="section" id="datos" appInView>
+  <div class="container split">
+    <div class="rise">
+      <h2 class="section-title">{{ 'pub.data.title' | t }}</h2>
+      <p class="section-lede">
+        {{ 'pub.data.lede' | t }}
+      </p>
+      <p class="principle">
+        {{ 'pub.data.principle' | t }}
+        <strong>{{ 'pub.data.principleStrong' | t }}</strong>
+      </p>
+    </div>
+    <ul class="indicators">
+      @for (indicator of indicators; track indicator; let i = $index) {
+        <li [style.--i]="i">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              pathLength="1"
+              d="M2 12l4-4 3 3 5-6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          {{ indicator | t }}
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- Precio -->
+<section class="section" id="precio" appInView>
+  <div class="container">
+    <div class="rise">
+      <h2 class="section-title">{{ 'pub.price.title' | t }}</h2>
+      <p class="section-lede">{{ 'pub.price.lede' | t }}</p>
+    </div>
+    <app-pricing-calculator class="rise" />
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section cta" appInView>
+  <div class="container cta-inner rise">
+    <h2 class="section-title">{{ 'pub.cta.title' | t }}</h2>
+    <p class="section-lede">
+      {{ 'pub.cta.lede' | t }}
+    </p>
+    <a class="btn btn--light" routerLink="/acceso">
+      {{ 'pub.hero.cta' | t }}
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+    </a>
+  </div>
+</section>

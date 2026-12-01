@@ -1,0 +1,15 @@
+<section class="disc" [class.is-open]="open()">
+  <h3 class="disc-head">
+    <button type="button" class="disc-toggle" [attr.aria-expanded]="open()" [attr.aria-controls]="bodyId" (click)="open.set(!open())">
+      <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <span class="title">{{ title() }}</span>
+      @if (meta()) {
+        <span class="meta">{{ meta() }}</span>
+      }
+    </button>
+    <span class="actions"><ng-content select="[disclosure-actions]" /></span>
+  </h3>
+  <div class="body" [id]="bodyId" role="region" [attr.aria-label]="title()" [attr.inert]="open() ? null : ''">
+    <div class="inner"><ng-content /></div>
+  </div>
+</section>

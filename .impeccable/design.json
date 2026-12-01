@@ -1,0 +1,702 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-02T04:06:10.620047+00:00",
+  "title": "Design System: UniHub",
+  "extensions": {
+    "colorMeta": {
+      "indigo": {
+        "role": "primary",
+        "displayName": "Signal Indigo",
+        "canonical": "#5b73ff",
+        "tonalRamp": [
+          "#10163d",
+          "#1c2766",
+          "#2a3a94",
+          "#3b50c4",
+          "#5b73ff",
+          "#7c8fff",
+          "#a9b6ff",
+          "#dfe4ff"
+        ]
+      },
+      "indigo-bright": {
+        "role": "primary",
+        "displayName": "Lifted Indigo",
+        "canonical": "#7c8fff",
+        "tonalRamp": [
+          "#141a45",
+          "#222d73",
+          "#3444a3",
+          "#4c5fd4",
+          "#6378f5",
+          "#7c8fff",
+          "#b0bbff",
+          "#e6e9ff"
+        ]
+      },
+      "indigo-wash": {
+        "role": "primary",
+        "displayName": "Indigo Wash",
+        "canonical": "rgb(91 115 255 / 0.16)",
+        "tonalRamp": [
+          "rgb(91 115 255 / 0.04)",
+          "rgb(91 115 255 / 0.08)",
+          "rgb(91 115 255 / 0.12)",
+          "rgb(91 115 255 / 0.16)",
+          "rgb(91 115 255 / 0.2)",
+          "rgb(91 115 255 / 0.28)",
+          "rgb(91 115 255 / 0.35)",
+          "rgb(91 115 255 / 0.5)"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "canonical": "#08090a",
+        "tonalRamp": [
+          "#08090a",
+          "#0f1011",
+          "#141517",
+          "#1c1d20",
+          "#2a2c30",
+          "#8a8f98",
+          "#b4b8c0",
+          "#f7f8f8"
+        ]
+      },
+      "night-raised": {
+        "role": "neutral",
+        "displayName": "Night Raised",
+        "canonical": "#0f1011",
+        "tonalRamp": [
+          "#08090a",
+          "#0f1011",
+          "#141517",
+          "#1c1d20",
+          "#2a2c30",
+          "#8a8f98",
+          "#b4b8c0",
+          "#f7f8f8"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#141517",
+        "tonalRamp": [
+          "#08090a",
+          "#0f1011",
+          "#141517",
+          "#1c1d20",
+          "#2a2c30",
+          "#8a8f98",
+          "#b4b8c0",
+          "#f7f8f8"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgb(255 255 255 / 0.08)",
+        "tonalRamp": [
+          "rgb(255 255 255 / 0.04)",
+          "rgb(255 255 255 / 0.05)",
+          "rgb(255 255 255 / 0.07)",
+          "rgb(255 255 255 / 0.08)",
+          "rgb(255 255 255 / 0.12)",
+          "rgb(255 255 255 / 0.14)",
+          "rgb(255 255 255 / 0.24)",
+          "rgb(255 255 255 / 0.28)"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "rgb(255 255 255 / 0.14)",
+        "tonalRamp": [
+          "rgb(255 255 255 / 0.04)",
+          "rgb(255 255 255 / 0.05)",
+          "rgb(255 255 255 / 0.07)",
+          "rgb(255 255 255 / 0.08)",
+          "rgb(255 255 255 / 0.12)",
+          "rgb(255 255 255 / 0.14)",
+          "rgb(255 255 255 / 0.24)",
+          "rgb(255 255 255 / 0.28)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#f7f8f8",
+        "tonalRamp": [
+          "#08090a",
+          "#141517",
+          "#2a2c30",
+          "#4a4e55",
+          "#8a8f98",
+          "#b4b8c0",
+          "#dcdfe2",
+          "#f7f8f8"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#b4b8c0",
+        "tonalRamp": [
+          "#08090a",
+          "#141517",
+          "#2a2c30",
+          "#4a4e55",
+          "#8a8f98",
+          "#b4b8c0",
+          "#dcdfe2",
+          "#f7f8f8"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "#8a8f98",
+        "tonalRamp": [
+          "#08090a",
+          "#141517",
+          "#2a2c30",
+          "#4a4e55",
+          "#8a8f98",
+          "#b4b8c0",
+          "#dcdfe2",
+          "#f7f8f8"
+        ]
+      },
+      "skeleton": {
+        "role": "neutral",
+        "displayName": "Skeleton",
+        "canonical": "rgb(255 255 255 / 0.07)",
+        "tonalRamp": [
+          "rgb(255 255 255 / 0.03)",
+          "rgb(255 255 255 / 0.05)",
+          "rgb(255 255 255 / 0.07)",
+          "rgb(255 255 255 / 0.1)",
+          "rgb(255 255 255 / 0.12)",
+          "rgb(255 255 255 / 0.16)",
+          "rgb(255 255 255 / 0.2)",
+          "rgb(255 255 255 / 0.24)"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Danger",
+        "canonical": "#ff7a70",
+        "tonalRamp": [
+          "#3d1210",
+          "#6b211d",
+          "#9c322c",
+          "#cf463e",
+          "#ff7a70",
+          "#ff9e97",
+          "#ffc4bf",
+          "#ffe9e7"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Success",
+        "canonical": "#4cc38a",
+        "tonalRamp": [
+          "#0c2b1c",
+          "#154a31",
+          "#206b47",
+          "#2e915f",
+          "#4cc38a",
+          "#78d6a8",
+          "#aee8cb",
+          "#e0f7eb"
+        ]
+      },
+      "series-1": {
+        "role": "data",
+        "displayName": "Series One",
+        "canonical": "#5b73ff",
+        "tonalRamp": [
+          "#10163d",
+          "#1c2766",
+          "#2a3a94",
+          "#3b50c4",
+          "#5b73ff",
+          "#7c8fff",
+          "#a9b6ff",
+          "#dfe4ff"
+        ]
+      },
+      "series-2": {
+        "role": "data",
+        "displayName": "Series Two (Burnt Orange)",
+        "canonical": "#d95926",
+        "tonalRamp": [
+          "#3a170a",
+          "#5e2610",
+          "#863716",
+          "#b0481e",
+          "#d95926",
+          "#e57b52",
+          "#f0a684",
+          "#fad6c5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero headline only; arrives word by word with a blur-rise."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles and the access card title (1.75rem there)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Bento card titles, role scope line."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Hero and section ledes in ink-2, max 34-36rem."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, nav links, chips, tabs, form labels."
+      },
+      "page-title": {
+        "displayName": "Page Title",
+        "purpose": "One per workspace page, above a one-line ink-3 description."
+      },
+      "kpi-value": {
+        "displayName": "KPI Value",
+        "purpose": "Headline figure of a KPI card; tabular numerals."
+      },
+      "panel-title": {
+        "displayName": "Panel Title",
+        "purpose": "Panel headers in workspaces."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Table cells and compact form controls; tabular numerals."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "KPI labels, deltas, notes, form labels, errors, panel footers."
+      }
+    },
+    "shadows": [
+      {
+        "name": "stage-lift",
+        "value": "0 40px 80px -30px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(0 0 0 / 0.4)",
+        "purpose": "The product frame."
+      },
+      {
+        "name": "card-lift",
+        "value": "0 40px 80px -40px rgb(0 0 0 / 0.9)",
+        "purpose": "The access card."
+      },
+      {
+        "name": "float",
+        "value": "0 14px 30px -14px rgb(0 0 0 / 0.9)",
+        "purpose": "Floating module chips (with 8px backdrop blur)."
+      },
+      {
+        "name": "inset-line",
+        "value": "inset 0 0 0 1px rgb(255 255 255 / 0.05)",
+        "purpose": "Sliding tab and sidebar indicators."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 4px rgb(91 115 255 / 0.2)",
+        "purpose": "Around a focused input; danger variant at rgb(255 122 112 / 0.18)."
+      },
+      {
+        "name": "header-frost",
+        "value": "backdrop-filter: saturate(140%) blur(12px); background: rgb(8 9 10 / 0.8)",
+        "purpose": "Sticky header once scrolled."
+      },
+      {
+        "name": "focus-halo-compact",
+        "value": "0 0 0 3px rgb(91 115 255 / 0.18)",
+        "purpose": "Focused inputs and selects on Operate surfaces."
+      },
+      {
+        "name": "tooltip-lift",
+        "value": "0 12px 30px -12px rgb(0 0 0 / 0.8)",
+        "purpose": "Chart tooltip; the only floating element inside a workspace page."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Signature curve: entrances, reveals, hovers, indicators."
+      },
+      {
+        "name": "ease-inout",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Back-and-forth loops only (drift, bob, wave, breathe, typing, pulse, shake)."
+      },
+      {
+        "name": "ease-in",
+        "value": "cubic-bezier(0.55, 0, 0.8, 0.2)",
+        "purpose": "Defined, currently unused."
+      },
+      {
+        "name": "dur-quick",
+        "value": "140ms",
+        "purpose": "Token for state changes; build uses 120-200ms literals in this band."
+      },
+      {
+        "name": "dur-std",
+        "value": "320ms",
+        "purpose": "Token for component motion; build uses 240-520ms in this band."
+      },
+      {
+        "name": "dur-slow",
+        "value": "700ms",
+        "purpose": "Token for reveals and sheen; build uses 600-900ms in this band."
+      },
+      {
+        "name": "stagger",
+        "value": "35-110ms per --i",
+        "purpose": "Index-driven stagger, usually after a 150-500ms lead."
+      },
+      {
+        "name": "scroll-dock",
+        "value": "--p = clamp01(scrollY / (0.55 * innerHeight)); per chip t = easeInOutCubic(clamp01((p - i*0.035) / 0.7))",
+        "purpose": "Hero docking: frame rotateX 22deg->0 and scale 0.94->1; chips travel to sidebar items, shrink 18%, fade on arrival."
+      },
+      {
+        "name": "product-tour",
+        "value": "3400ms per step",
+        "purpose": "Self-running product frame; advances only when visible, not hovered, tab visible; off under reduced motion."
+      },
+      {
+        "name": "reveal-gate",
+        "value": ".can-reveal .section:not(.is-in)",
+        "purpose": "Reveals hide only when the component opted in and the observer has not fired (rootMargin 0 0 -10% 0)."
+      },
+      {
+        "name": "loop-pause",
+        "value": ":not(.is-visible) { animation-play-state: paused }",
+        "purpose": "Every infinite loop rests off screen."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation/transition 1ms, 1 iteration; --p = 1; tour disabled",
+        "purpose": "Land on the finished, docked state."
+      },
+      {
+        "name": "operate-state",
+        "value": "120-200ms var(--ease)",
+        "purpose": "Workspace state changes: row hover and chart markers 120ms, nav links and input borders 140ms, segmented tabs 160ms, focus halo 200ms."
+      },
+      {
+        "name": "operate-page-in",
+        "value": "240ms var(--ease); from opacity 0, translateY(6px)",
+        "purpose": "The only entrance on a workspace page; inline panels reuse it at 200ms."
+      },
+      {
+        "name": "operate-drawer",
+        "value": "260ms var(--ease)",
+        "purpose": "Mobile side-navigation drawer slide and scrim fade."
+      },
+      {
+        "name": "skeleton-shimmer",
+        "value": "1.4s linear infinite",
+        "purpose": "Skeleton blocks while data is in flight."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "720px",
+        "purpose": "Max-width: header links hide, frame sidebar hides, rows stack, tabs scroll."
+      },
+      {
+        "name": "split",
+        "value": "900px",
+        "purpose": "Min-width: two-column splits, bento 2-up, role panel 2-up."
+      },
+      {
+        "name": "operate-compact",
+        "value": "600px",
+        "purpose": "Max-width: KPI cards two across, form fields full width, panel and cell side padding 1rem."
+      },
+      {
+        "name": "operate-drawer",
+        "value": "960px",
+        "purpose": "Max-width: side navigation becomes a drawer with scrim; university name hides."
+      },
+      {
+        "name": "operate-charts",
+        "value": "1100px",
+        "purpose": "Min-width: chart grid three across."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Light Button",
+      "kind": "button",
+      "refersTo": "button-light",
+      "description": "Primary action: ink fill, single sheen sweep and arrow nudge on hover.",
+      "html": "<a class=\"ds-btn ds-btn-light\" href=\"#\">Entrar con mi correo <svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3 8h10M9 4l4 4-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></a>",
+      "css": ".ds-btn{position:relative;display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:0 1.125rem;overflow:hidden;border:1px solid transparent;border-radius:8px;font:500 .9375rem/1 Inter,system-ui,sans-serif;text-decoration:none;transition:background-color 160ms cubic-bezier(.16,1,.3,1),border-color 160ms cubic-bezier(.16,1,.3,1),transform 120ms cubic-bezier(.16,1,.3,1)}.ds-btn:active{transform:scale(.98)}.ds-btn:focus-visible{outline:2px solid #7c8fff;outline-offset:3px}.ds-btn svg{width:1rem;height:1rem;transition:transform 320ms cubic-bezier(.16,1,.3,1)}.ds-btn:hover svg{transform:translateX(2px)}.ds-btn-light{background:#f7f8f8;color:#08090a}.ds-btn-light::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgb(255 255 255/.7) 50%,transparent 70%);transform:translateX(-120%);pointer-events:none}.ds-btn-light:hover{background:#fff}.ds-btn-light:hover::after{transform:translateX(120%);transition:transform 700ms cubic-bezier(.16,1,.3,1)}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action: hairline-strong border, faint fill on hover.",
+      "html": "<a class=\"ds-btn-ghost\" href=\"#\">Conocer la plataforma</a>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 1.125rem;border:1px solid rgb(255 255 255/.14);border-radius:8px;background:none;color:#f7f8f8;font:500 .9375rem/1 Inter,system-ui,sans-serif;text-decoration:none;transition:background-color 160ms cubic-bezier(.16,1,.3,1),border-color 160ms cubic-bezier(.16,1,.3,1),transform 120ms cubic-bezier(.16,1,.3,1)}.ds-btn-ghost:hover{border-color:rgb(255 255 255/.28);background:rgb(255 255 255/.04)}.ds-btn-ghost:active{transform:scale(.98)}.ds-btn-ghost:focus-visible{outline:2px solid #7c8fff;outline-offset:3px}"
+    },
+    {
+      "name": "Email Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Night field, indigo focus border and halo; danger variant shakes once.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-label\">Correo electrónico</span><span class=\"ds-input-wrap\"><input class=\"ds-input\" type=\"email\" placeholder=\"nombre@universidad.edu.co\"></span></label>",
+      "css": ".ds-field{display:grid;gap:.625rem;font-family:Inter,system-ui,sans-serif}.ds-label{font-size:.875rem;font-weight:500;color:#f7f8f8}.ds-input-wrap{display:block;border-radius:8px;transition:box-shadow 240ms cubic-bezier(.16,1,.3,1)}.ds-input-wrap:focus-within{box-shadow:0 0 0 4px rgb(91 115 255/.2)}.ds-input{width:100%;min-height:2.875rem;padding:0 .875rem;border:1px solid rgb(255 255 255/.14);border-radius:8px;background:#08090a;color:#f7f8f8;font:1rem Inter,system-ui,sans-serif;caret-color:#7c8fff;transition:border-color 160ms cubic-bezier(.16,1,.3,1)}.ds-input::placeholder{color:#8a8f98}.ds-input:hover{border-color:rgb(255 255 255/.24)}.ds-input:focus{outline:none;border-color:#5b73ff}"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Brand mark, ink-3 links with a left-grown underline, small light button.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-brand\"><svg viewBox=\"0 0 40 28\" width=\"28\" height=\"19.6\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M1 3c10 0 14 11 24 11\"/><path d=\"M1 10c9 0 13 4 24 4\" opacity=\".55\"/><path d=\"M1 18c9 0 13-4 24-4\" opacity=\".55\"/><path d=\"M1 25c10 0 14-11 24-11\"/></g><circle cx=\"30.5\" cy=\"14\" r=\"4.5\" fill=\"#5b73ff\"/></svg>UniHub</span><a class=\"ds-nav-link\" href=\"#\">Plataforma</a><a class=\"ds-nav-link\" href=\"#\">Roles</a><a class=\"ds-nav-link\" href=\"#\">Datos</a><a class=\"ds-nav-cta\" href=\"#\">Entrar</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:.25rem;height:4rem;padding:0 1rem;background:#08090a;border-bottom:1px solid rgb(255 255 255/.08);font-family:Inter,system-ui,sans-serif}.ds-brand{display:inline-flex;align-items:center;gap:.55rem;margin-right:1.75rem;color:#f7f8f8;font-weight:600;letter-spacing:-.015em}.ds-nav-link{position:relative;display:inline-flex;align-items:center;min-height:2.25rem;padding:0 .75rem;border-radius:8px;font-size:.875rem;color:#8a8f98;text-decoration:none;transition:color 160ms cubic-bezier(.16,1,.3,1)}.ds-nav-link::after{content:'';position:absolute;left:.75rem;right:.75rem;bottom:.35rem;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform 280ms cubic-bezier(.16,1,.3,1)}.ds-nav-link:hover{color:#f7f8f8}.ds-nav-link:hover::after{transform:scaleX(1)}.ds-nav-link:focus-visible,.ds-nav-cta:focus-visible{outline:2px solid #7c8fff;outline-offset:3px}.ds-nav-cta{margin-left:auto;display:inline-flex;align-items:center;min-height:2.25rem;padding:0 .875rem;border-radius:8px;background:#f7f8f8;color:#08090a;font-size:.875rem;font-weight:500;text-decoration:none}.ds-nav-cta:hover{background:#fff}"
+    },
+    {
+      "name": "Module Chip",
+      "kind": "chip",
+      "refersTo": "chip-module",
+      "description": "Floating pill with an indigo dot; scales in and bobs on a 5.5s loop.",
+      "html": "<span class=\"ds-chip\"><span class=\"ds-chip-dot\"></span>Horario</span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem .875rem;border:1px solid rgb(255 255 255/.14);border-radius:999px;background:rgb(20 21 23/.88);backdrop-filter:blur(8px);box-shadow:0 14px 30px -14px rgb(0 0 0/.9);color:#f7f8f8;font:500 .875rem Inter,system-ui,sans-serif;white-space:nowrap;animation:ds-chip-in 700ms cubic-bezier(.16,1,.3,1) both,ds-bob 5.5s cubic-bezier(.65,0,.35,1) infinite alternate}.ds-chip-dot{width:.4rem;height:.4rem;border-radius:50%;background:#5b73ff}@keyframes ds-chip-in{from{opacity:0;scale:.8}}@keyframes ds-bob{from{translate:0 -5px}to{translate:0 5px}}@media (prefers-reduced-motion:reduce){.ds-chip{animation:none}}"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Quiet list of what a pillar contains.",
+      "html": "<ul class=\"ds-tags\"><li>Clases</li><li>Tareas</li><li>Notas</li></ul>",
+      "css": ".ds-tags{display:flex;flex-wrap:wrap;gap:.375rem;margin:0;padding:0;list-style:none;font-family:Inter,system-ui,sans-serif}.ds-tags li{padding:.25rem .625rem;border-radius:6px;background:rgb(255 255 255/.05);font-size:.8125rem;color:#b4b8c0}"
+    },
+    {
+      "name": "Bento Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Gradient card with a 10px inset visual and a pointer-following indigo spotlight.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-visual\"><span class=\"ds-sk\"></span><span class=\"ds-sk ds-sk-short\"></span></div><h3 class=\"ds-card-title\">Académico</h3><p class=\"ds-card-text\">Todo lo que pasa dentro de una materia.</p></article>",
+      "css": ".ds-card{position:relative;display:grid;gap:.75rem;padding:1.75rem;overflow:hidden;border:1px solid rgb(255 255 255/.08);border-radius:12px;background:linear-gradient(180deg,#0f1011,#08090a);font-family:Inter,system-ui,sans-serif;transition:border-color 200ms cubic-bezier(.16,1,.3,1)}.ds-card::before{content:'';position:absolute;inset:0;background:radial-gradient(420px circle at 50% 30%,rgb(91 115 255/.12),transparent 45%);opacity:0;transition:opacity 300ms cubic-bezier(.16,1,.3,1);pointer-events:none}.ds-card:hover{border-color:rgb(255 255 255/.14)}.ds-card:hover::before{opacity:1}.ds-card-visual{display:grid;gap:.75rem;min-height:6rem;align-content:center;padding:1.25rem;border:1px solid rgb(255 255 255/.08);border-radius:10px;background:#141517}.ds-sk{display:block;height:.5rem;border-radius:4px;background:rgb(255 255 255/.07)}.ds-sk-short{width:60%}.ds-card-title{margin:0;font-size:1.25rem;font-weight:600;letter-spacing:-.02em;color:#f7f8f8}.ds-card-text{margin:0;color:#b4b8c0}"
+    },
+    {
+      "name": "Segmented Tabs",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Track with one sliding white-8% indicator (460ms) under the selected tab.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><span class=\"ds-tab-ind\"></span><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Rector</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Decano</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Estudiante</button></div>",
+      "css": ".ds-tabs{position:relative;display:flex;gap:.25rem;width:fit-content;padding:.25rem;border:1px solid rgb(255 255 255/.08);border-radius:10px;background:#0f1011;font-family:Inter,system-ui,sans-serif}.ds-tab-ind{position:absolute;top:.25rem;bottom:.25rem;left:.25rem;width:5rem;border-radius:7px;background:rgb(255 255 255/.08);box-shadow:inset 0 0 0 1px rgb(255 255 255/.05);transition:transform 460ms cubic-bezier(.16,1,.3,1),width 460ms cubic-bezier(.16,1,.3,1)}.ds-tab{position:relative;min-width:5rem;min-height:2.5rem;padding:0 1rem;border:0;border-radius:7px;background:none;font:500 .875rem Inter,system-ui,sans-serif;color:#8a8f98;cursor:pointer;transition:color 200ms cubic-bezier(.16,1,.3,1)}.ds-tab:hover,.ds-tab[aria-selected=true]{color:#f7f8f8}.ds-tab:focus-visible{outline:2px solid #7c8fff;outline-offset:3px}"
+    },
+    {
+      "name": "Side Navigation",
+      "kind": "nav",
+      "refersTo": "side-nav-link",
+      "description": "Workspace side navigation: ink-2 links with line icons; active link white 7% with a lifted-indigo icon.",
+      "html": "<nav class=\"ds-side\"><a class=\"ds-side-link is-active\" href=\"#\" aria-current=\"page\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M2.5 13.5h11M4.5 11V7M8 11V4M11.5 11V8.5\"/></svg>Resumen</a><a class=\"ds-side-link\" href=\"#\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M2 6.5 8 3l6 3.5M3.5 7v5M6.5 7v5M9.5 7v5M12.5 7v5M2 13.5h12\"/></svg>Facultades</a><a class=\"ds-side-link\" href=\"#\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3 3.5h10v9H3zM3 6.5h10M5.5 9h5\"/></svg>Programas</a></nav>",
+      "css": ".ds-side{display:grid;gap:.125rem;width:15rem;padding:.75rem;background:#0f1011;border-right:1px solid rgb(255 255 255/.08);font-family:Inter,system-ui,sans-serif;font-feature-settings:'cv11','ss01'}.ds-side-link{display:flex;align-items:center;gap:.625rem;min-height:2.25rem;padding:0 .625rem;border-radius:6px;font-size:.875rem;color:#b4b8c0;text-decoration:none;transition:background-color 140ms cubic-bezier(.16,1,.3,1),color 140ms cubic-bezier(.16,1,.3,1)}.ds-side-link svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;color:#8a8f98}.ds-side-link:hover{background:rgb(255 255 255/.04);color:#f7f8f8}.ds-side-link.is-active{background:rgb(255 255 255/.07);color:#f7f8f8}.ds-side-link.is-active svg{color:#7c8fff}.ds-side-link:focus-visible{outline:2px solid #7c8fff;outline-offset:3px}"
+    },
+    {
+      "name": "KPI Card with Delta",
+      "kind": "card",
+      "refersTo": "kpi-card",
+      "description": "One indicator: label, tabular value, and a change vs the previous period carried by arrow, signed text and period; color only reinforces.",
+      "html": "<div class=\"ds-kpis\"><div class=\"ds-kpi\"><p class=\"ds-kpi-label\">Estudiantes matriculados</p><p class=\"ds-kpi-value\">285</p><span class=\"ds-delta\" data-tone=\"good\"><svg viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M6 10V2M2.5 5.5 6 2l3.5 3.5\"/></svg><span>+5,9 %</span><span class=\"ds-against\">vs 2026-1</span></span></div><div class=\"ds-kpi\"><p class=\"ds-kpi-label\">Deserción</p><p class=\"ds-kpi-value\">4,4 %</p><span class=\"ds-delta\" data-tone=\"bad\"><svg viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M6 10V2M2.5 5.5 6 2l3.5 3.5\"/></svg><span>+1,5 pts</span><span class=\"ds-against\">vs 2026-1</span></span></div><div class=\"ds-kpi\"><p class=\"ds-kpi-label\">Rendimiento promedio</p><p class=\"ds-kpi-value\">3,63<span class=\"ds-unit\">/ 5,0</span></p><span class=\"ds-delta\" data-tone=\"flat\"><svg viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M2 6h8\"/></svg><span>0,00</span><span class=\"ds-against\">vs 2026-1</span></span></div></div>",
+      "css": ".ds-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));gap:.75rem;font-family:Inter,system-ui,sans-serif;font-feature-settings:'cv11','ss01'}.ds-kpi{display:grid;align-content:start;gap:.375rem;padding:1.125rem 1.25rem;border:1px solid rgb(255 255 255/.08);border-radius:10px;background:#0f1011}.ds-kpi p{margin:0}.ds-kpi-label{font-size:.8125rem;font-weight:500;color:#8a8f98}.ds-kpi-value{font-size:1.75rem;font-weight:600;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#f7f8f8}.ds-unit{margin-left:.15em;font-size:.875rem;font-weight:500;letter-spacing:0;color:#8a8f98}.ds-delta{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.3rem;font-size:.8125rem;font-variant-numeric:tabular-nums;color:#8a8f98}.ds-delta svg{width:.75rem;height:.75rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ds-delta[data-tone=good]{color:#4cc38a}.ds-delta[data-tone=bad]{color:#ff7a70}.ds-delta[data-tone=flat]{color:#b4b8c0}.ds-against{color:#8a8f98;white-space:nowrap}"
+    },
+    {
+      "name": "Line Chart",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Two-series evolution chart in a panel: one y-axis, hairline grid, 2px lines, 8px markers cut out in night-raised, legend only because there are two series.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-header\"><h2>Facturado y recaudado por período</h2></div><div class=\"ds-panel-body\"><ul class=\"ds-legend\"><li><span style=\"background:#5b73ff\"></span>Facturado</li><li><span style=\"background:#d95926\"></span>Recaudado</li></ul><svg class=\"ds-chart\" viewBox=\"0 0 480 180\" role=\"img\" aria-label=\"Facturado y recaudado por período\"><line class=\"g\" x1=\"56\" x2=\"464\" y1=\"16\" y2=\"16\"/><line class=\"g\" x1=\"56\" x2=\"464\" y1=\"84\" y2=\"84\"/><line class=\"g\" x1=\"56\" x2=\"464\" y1=\"152\" y2=\"152\"/><text class=\"a\" x=\"48\" y=\"16\" text-anchor=\"end\" dominant-baseline=\"middle\">2.000</text><text class=\"a\" x=\"48\" y=\"84\" text-anchor=\"end\" dominant-baseline=\"middle\">1.000</text><text class=\"a\" x=\"48\" y=\"152\" text-anchor=\"end\" dominant-baseline=\"middle\">0</text><text class=\"a\" x=\"56\" y=\"172\" text-anchor=\"middle\">2024-1</text><text class=\"a\" x=\"192\" y=\"172\" text-anchor=\"middle\">2024-2</text><text class=\"a\" x=\"328\" y=\"172\" text-anchor=\"middle\">2025-1</text><text class=\"a\" x=\"464\" y=\"172\" text-anchor=\"end\">2025-2</text><line class=\"x\" x1=\"328\" x2=\"328\" y1=\"16\" y2=\"152\"/><path class=\"l\" stroke=\"#5b73ff\" d=\"M56,70L192,62L328,52L464,44\"/><path class=\"l\" stroke=\"#d95926\" d=\"M56,82L192,76L328,66L464,90\"/><circle cx=\"56\" cy=\"70\" r=\"4\" fill=\"#5b73ff\"/><circle cx=\"192\" cy=\"62\" r=\"4\" fill=\"#5b73ff\"/><circle cx=\"328\" cy=\"52\" r=\"5\" fill=\"#5b73ff\"/><circle cx=\"464\" cy=\"44\" r=\"4\" fill=\"#5b73ff\"/><circle cx=\"56\" cy=\"82\" r=\"4\" fill=\"#d95926\"/><circle cx=\"192\" cy=\"76\" r=\"4\" fill=\"#d95926\"/><circle cx=\"328\" cy=\"66\" r=\"5\" fill=\"#d95926\"/><circle cx=\"464\" cy=\"90\" r=\"4\" fill=\"#d95926\"/></svg></div></section>",
+      "css": ".ds-panel{border:1px solid rgb(255 255 255/.08);border-radius:12px;background:#0f1011;font-family:Inter,system-ui,sans-serif;font-feature-settings:'cv11','ss01';color:#f7f8f8}.ds-panel-header{padding:1rem 1.25rem;border-bottom:1px solid rgb(255 255 255/.08)}.ds-panel-header h2{margin:0;font-size:.9375rem;font-weight:600}.ds-panel-body{padding:1.25rem}.ds-legend{display:flex;gap:.25rem 1rem;margin:0 0 .5rem;padding:0;list-style:none;font-size:.8125rem;color:#b4b8c0}.ds-legend li{display:inline-flex;align-items:center;gap:.4rem}.ds-legend span{width:.625rem;height:.625rem;border-radius:2px}.ds-chart{display:block;width:100%;height:auto;overflow:visible;border-radius:6px}.ds-chart:focus-visible{outline:none;box-shadow:0 0 0 2px #7c8fff}.ds-chart .g{stroke:rgb(255 255 255/.08)}.ds-chart .x{stroke:rgb(255 255 255/.14)}.ds-chart .a{font-size:11px;fill:#8a8f98;font-variant-numeric:tabular-nums}.ds-chart .l{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.ds-chart circle{stroke:#0f1011;stroke-width:2}"
+    },
+    {
+      "name": "Data Table",
+      "kind": "custom",
+      "refersTo": "table-cell",
+      "description": "Dense table: tabular figures right-aligned, text wraps but figures, meters and deltas never do, person cell, inline meter, status dot.",
+      "html": "<div class=\"ds-table-wrap\"><table class=\"ds-table\"><thead><tr><th>Facultad</th><th>Decano</th><th>Estudiantes</th><th class=\"n\">Promedio</th><th class=\"n\">Deserción</th><th>Estado</th></tr></thead><tbody><tr><td><a href=\"#\">Facultad de Ingeniería</a></td><td><span class=\"ds-person\">Gabriela Ariza Palacio<small>garizap1@cul.edu.co</small></span></td><td class=\"nw\"><span class=\"ds-meter\"><span><i style=\"width:100%\"></i></span>104</span></td><td class=\"n\">3,58</td><td class=\"n\">5,6 %</td><td><span class=\"ds-status\" data-status=\"activo\">Activo</span></td></tr><tr><td><a href=\"#\">Facultad de Derecho y Ciencias Políticas</a></td><td><span class=\"ds-person\">Claudia Charris Pineda<small>ccharrisp1@cul.edu.co</small></span></td><td class=\"nw\"><span class=\"ds-meter\"><span><i style=\"width:27%\"></i></span>28</span></td><td class=\"n\">3,65</td><td class=\"n\">0,0 %</td><td><span class=\"ds-status\" data-status=\"retirado\">Retirado</span></td></tr></tbody></table></div>",
+      "css": ".ds-table-wrap{overflow-x:auto;border:1px solid rgb(255 255 255/.08);border-radius:12px;background:#0f1011}.ds-table{width:100%;border-collapse:collapse;font-family:Inter,system-ui,sans-serif;font-feature-settings:'cv11','ss01';font-size:.875rem;font-variant-numeric:tabular-nums;color:#f7f8f8}.ds-table th,.ds-table td{padding:.625rem 1.25rem;text-align:left;vertical-align:middle}.ds-table th,.ds-table .n,.ds-table .nw{white-space:nowrap}.ds-table td:first-child{min-width:11rem}.ds-table thead th{position:sticky;top:0;border-bottom:1px solid rgb(255 255 255/.08);background:#0f1011;font-size:.75rem;font-weight:500;color:#8a8f98}.ds-table tbody tr{border-bottom:1px solid rgb(255 255 255/.08);transition:background-color 120ms cubic-bezier(.16,1,.3,1)}.ds-table tbody tr:last-child{border-bottom:0}.ds-table tbody tr:hover{background:rgb(255 255 255/.025)}.ds-table .n{text-align:right}.ds-table a{color:#f7f8f8;font-weight:500;text-decoration:none}.ds-table a:hover{color:#7c8fff;text-decoration:underline}.ds-table a:focus-visible{outline:2px solid #7c8fff;outline-offset:3px}.ds-person{display:grid}.ds-person small{font-size:.75rem;color:#8a8f98}.ds-meter{display:inline-grid;grid-template-columns:4rem auto;align-items:center;gap:.625rem}.ds-meter>span{height:6px;border-radius:3px;background:rgb(255 255 255/.06);overflow:hidden}.ds-meter i{display:block;height:100%;border-radius:3px;background:#5b73ff}.ds-status{display:inline-flex;align-items:center;gap:.375rem;font-size:.8125rem}.ds-status::before{content:'';width:.4rem;height:.4rem;border-radius:50%;background:#8a8f98}.ds-status[data-status=activo]::before{background:#4cc38a}.ds-status[data-status=retirado]::before{background:#ff7a70}.ds-status[data-status=graduado]::before{background:#7c8fff}"
+    },
+    {
+      "name": "Compact Field",
+      "kind": "input",
+      "refersTo": "input-compact",
+      "description": "Operate form controls: label above, 2.5rem input and select, indigo border plus 3px halo on focus, error line below.",
+      "html": "<div class=\"ds-form-row\"><label class=\"ds-field\" style=\"flex:1 1 14rem\"><span>Asignatura</span><input class=\"ds-ctl\" placeholder=\"Nombre de la asignatura\"></label><label class=\"ds-field\"><span>Tipo</span><select class=\"ds-ctl ds-select\"><option>Obligatoria</option><option>Electiva</option></select></label></div><p class=\"ds-form-error\" role=\"alert\">Escribe el nombre de la asignatura.</p>",
+      "css": ".ds-form-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.75rem;font-family:Inter,system-ui,sans-serif;font-feature-settings:'cv11','ss01'}.ds-field{display:grid;gap:.375rem;min-width:0}.ds-field>span{font-size:.8125rem;font-weight:500;color:#b4b8c0}.ds-ctl{width:100%;min-height:2.5rem;padding:0 .75rem;border:1px solid rgb(255 255 255/.14);border-radius:8px;background:#08090a;font:inherit;font-size:.875rem;color:#f7f8f8;transition:border-color 140ms cubic-bezier(.16,1,.3,1),box-shadow 200ms cubic-bezier(.16,1,.3,1)}.ds-ctl:hover{border-color:rgb(255 255 255/.24)}.ds-ctl:focus{outline:none;border-color:#5b73ff;box-shadow:0 0 0 3px rgb(91 115 255/.18)}.ds-ctl::placeholder{color:#8a8f98}.ds-select{padding-right:2rem;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8a8f98 50%),linear-gradient(135deg,#8a8f98 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}.ds-form-error{margin:.5rem 0 0;font-family:Inter,system-ui,sans-serif;font-feature-settings:'cv11','ss01';font-size:.8125rem;color:#ff7a70}"
+    },
+    {
+      "name": "Confirm in Place",
+      "kind": "button",
+      "refersTo": "button-danger-ghost",
+      "description": "Destructive removal: a hover-revealed icon button is replaced in the same card by a danger-ghost confirm and a ghost cancel.",
+      "html": "<div class=\"ds-subjects\"><div class=\"ds-subject\"><span class=\"ds-subject-name\">Cálculo Diferencial</span><span class=\"ds-subject-meta\">SIS011, 4 créditos</span><button class=\"ds-icon-btn\" aria-label=\"Quitar Cálculo Diferencial del pénsum\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M4 4l8 8M12 4l-8 8\"/></svg></button></div><div class=\"ds-subject is-elective\"><span class=\"ds-subject-name\">Ética Profesional</span><span class=\"ds-subject-meta\">SIS019, 2 créditos, electiva</span><span class=\"ds-confirm\"><button class=\"ds-btn ds-btn-danger\">Quitar</button><button class=\"ds-btn ds-btn-ghost\">No</button></span></div></div>",
+      "css": ".ds-subjects{display:grid;gap:.375rem;width:14rem;font-family:Inter,system-ui,sans-serif;font-feature-settings:'cv11','ss01'}.ds-subject{position:relative;display:grid;gap:.125rem;padding:.625rem 2rem .625rem .75rem;border:1px solid rgb(255 255 255/.08);border-radius:8px;background:#141517;font-size:.8125rem;color:#f7f8f8}.ds-subject.is-elective{border-style:dashed}.ds-subject-name{font-weight:500;line-height:1.35}.ds-subject-meta{font-size:.75rem;color:#8a8f98}.ds-icon-btn{position:absolute;top:.25rem;right:.25rem;display:inline-grid;place-items:center;width:1.75rem;height:1.75rem;border:0;border-radius:6px;background:none;color:#8a8f98;opacity:0;cursor:pointer;transition:opacity 120ms cubic-bezier(.16,1,.3,1)}.ds-subject:hover .ds-icon-btn,.ds-icon-btn:focus-visible{opacity:1}.ds-icon-btn:hover{background:rgb(255 255 255/.06);color:#f7f8f8}.ds-icon-btn:focus-visible{outline:2px solid #7c8fff;outline-offset:3px}.ds-icon-btn svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}.ds-confirm{display:flex;gap:.25rem;margin-top:.375rem}.ds-btn{min-height:2.25rem;padding:0 .875rem;border:1px solid transparent;border-radius:8px;background:none;font:500 .875rem Inter,system-ui,sans-serif;cursor:pointer;transition:background-color 160ms cubic-bezier(.16,1,.3,1),color 160ms cubic-bezier(.16,1,.3,1)}.ds-btn:focus-visible{outline:2px solid #7c8fff;outline-offset:3px}.ds-btn-danger{color:#8a8f98}.ds-btn-danger:hover{color:#ff7a70;background:rgb(255 122 112/.08)}.ds-btn-ghost{border-color:rgb(255 255 255/.14);color:#f7f8f8}.ds-btn-ghost:hover{border-color:rgb(255 255 255/.28);background:rgb(255 255 255/.04)}"
+    },
+    {
+      "name": "Note",
+      "kind": "card",
+      "refersTo": "note",
+      "description": "A condition of the data stated plainly: night-raised strip, hairline, lifted-indigo line icon.",
+      "html": "<p class=\"ds-note\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 14.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM8 7.5v3.5M8 5h.01\"/></svg>El período 2026-2 está en curso: el rendimiento usa las evaluaciones calificadas hasta hoy.</p>",
+      "css": ".ds-note{display:flex;gap:.625rem;margin:0;padding:.75rem 1rem;border:1px solid rgb(255 255 255/.08);border-radius:10px;background:#0f1011;font-family:Inter,system-ui,sans-serif;font-feature-settings:'cv11','ss01';font-size:.8125rem;color:#b4b8c0}.ds-note svg{flex:none;width:1rem;height:1rem;margin-top:.1rem;fill:none;stroke:#7c8fff;stroke-width:1.4;stroke-linecap:round}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Operating System",
+    "overview": "UniHub is a category-standard product landing executed at Linear's level of craft: a near-black surface, hairline white-alpha borders, Inter throughout, white primary buttons, and a single indigo accent that marks what is live. The world is deliberately quiet so that the product itself, shown as an illustrative skeleton frame, carries the story. Nothing is decorative for its own sake; every glow, dot and highlight is indigo because it means \"this part is active\".\n\nMotion is the second material of this world, not a garnish. One signature curve (a long, soft expo-out) governs almost everything; the page has one authored moment (scattered module chips docking into the product frame's sidebar as the visitor scrolls), a self-running product frame that tours its own modules, and quiet one-shot reveals for sections. Loops breathe slowly and rest when off screen. Content never depends on scripts to become visible, and reduced motion shows the finished, docked state.\n\nDensity is calm: large section padding, centered hero, two-column splits on wide screens, generous line length limits. The illustrative frames use skeleton bars and real module names only; they never show invented data.\n\nThe authenticated workspaces (first: the Rectoría workspace) live in the same world with the volume turned down. The landing shows the product working; the workspace is the product working. Same night ladder, same hairlines, same Inter, same single indigo for selection and focus, but no ambient light, no reveals, no loops: a side navigation, a frosted top bar carrying the period selector, and pages built from panels, KPI cards, line charts and dense tables. Every number is real and is read against the previous period. Creation and editing open in place inside the panel that owns the data; nothing opens a modal.",
+    "keyCharacteristics": [
+      "Near-black base (night) with two lifted tones (night-raised, panel) and white-alpha hairlines instead of colored borders.",
+      "One accent, indigo, reserved for state and liveness: dots, checks, active slots, focus, the brand node.",
+      "Inter at weight 600 with tight negative tracking for display; 400 at 1.6 for body.",
+      "White (ink) primary buttons, ghost secondaries, pill chips for modules.",
+      "Motion on one curve, `cubic-bezier(0.16, 1, 0.3, 1)`; reveals that are progressive enhancement; loops paused off screen; reduced motion lands on the end state.",
+      "Brand mark: four strands converging into one indigo node.",
+      "Operate surfaces: side navigation plus frosted top bar with the period selector; panels, KPI cards, single-axis line charts and dense tabular tables.",
+      "Every change reads as arrow, signed text and \"vs <period>\"; color only reinforces, good direction set per metric.",
+      "Create, edit and confirm happen inline in the owning panel; no modals."
+    ],
+    "rules": [
+      {
+        "name": "The Progressive Reveal Rule",
+        "body": "Scroll reveals hide content only under `.can-reveal` (set by the component) and only until the section gets `is-in` from the in-view observer (10% bottom inset). Without scripts or without IntersectionObserver, everything is visible. Reveals are one-shot.",
+        "section": "motion"
+      },
+      {
+        "name": "The Resting Loop Rule",
+        "body": "Every infinite animation pauses (`animation-play-state: paused`) while its section or frame lacks `is-visible`; the product tour also stops on hover and in hidden tabs.",
+        "section": "motion"
+      },
+      {
+        "name": "The End-State Rule",
+        "body": "Under `prefers-reduced-motion: reduce`, animations and transitions collapse to 1ms and one iteration, scroll behavior is instant, the hero shows the docked frame, and the product tour does not start. Reduced motion shows the finished state, never a blank one.",
+        "section": "motion"
+      },
+      {
+        "name": "The One Moment Rule",
+        "body": "Each page has at most one scroll-driven, authored moment; everything else is short reveals and quiet loops.",
+        "section": "motion"
+      },
+      {
+        "name": "The One Light Rule",
+        "body": "Indigo is the only chromatic color on a surface (status colors excepted, in forms and as data tones; see The Data Exception Rule). If something is indigo, it is live, selected, or the brand node; never use it for decoration or body text.",
+        "section": "colors"
+      },
+      {
+        "name": "The White-Alpha Line Rule",
+        "body": "Borders and dividers are white at 8% (hairline) or 14% (hairline-strong) alpha, never a gray hex and never a colored stroke outside state.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Inter carries every role. New surfaces get hierarchy from weight (400/500/600) and tracking, never from a second typeface.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "No uppercase labels, no tracked-out small caps, no eyebrow lines above headings. Headings stand on their own.",
+        "section": "typography"
+      },
+      {
+        "name": "The Light Not Shadow Rule",
+        "body": "Atmosphere comes from blurred indigo light at 12-35% alpha behind content, never from colored shadows or glows on components.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Frosted Header Rule",
+        "body": "The header is transparent at the top and becomes night at 80% with `saturate(140%) blur(12px)` and a hairline bottom border once the page scrolls.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Nested Radius Rule",
+        "body": "An element inside a bordered container takes a smaller radius than its parent (12 outside, 10 inside, 8 for controls).",
+        "section": "shapes"
+      },
+      {
+        "name": "The Quiet Workspace Rule",
+        "body": "On Operate surfaces motion only answers a state change or a page change. The 240ms page fade is the only entrance; there is no load choreography, no stagger and no ambient loop.",
+        "section": "motion"
+      },
+      {
+        "name": "The Data Exception Rule",
+        "body": "On Operate surfaces the only chroma beyond indigo is data: series-2 only as a chart's second line, success and danger only as change tones and status dots. Each is paired with a non-color carrier (arrow and signed text, the status word, a legend), and none is ever used for decoration or UI chrome.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Every figure that can be compared (KPI values, deltas, table cells, chart axes and tooltips, page counts) uses tabular numerals, and numeric table columns are right-aligned so digits stack.",
+        "section": "typography"
+      },
+      {
+        "name": "The Three Signals Rule",
+        "body": "A change always carries arrow, signed text and the comparison period; color only reinforces, and the good direction is decided per metric, never assumed.",
+        "section": "components"
+      },
+      {
+        "name": "The One Axis Rule",
+        "body": "A chart has one y-axis and at most two series; series that need different scales go in separate charts.",
+        "section": "components"
+      },
+      {
+        "name": "The Wrap Text, Not Figures Rule",
+        "body": "Names and text may wrap; headers, figures, meters and deltas never do. When the columns no longer fit, the table scrolls horizontally inside its panel.",
+        "section": "components"
+      },
+      {
+        "name": "The Inline Not Modal Rule",
+        "body": "Create, edit and confirm happen inside the panel that owns the data; workspaces have no modal dialogs.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** use indigo only for live state, selection, focus and the brand node; keep everything else in the night and ink ladder.",
+      "**Do** draw borders as white-alpha hairlines (8% default, 14% where they must read).",
+      "**Do** animate on `cubic-bezier(0.16, 1, 0.3, 1)` and keep in-out easing for loops.",
+      "**Do** gate every hiding reveal behind `.can-reveal` plus the in-view `is-in` class, and pause every loop off screen.",
+      "**Do** show product structure with skeleton bars, indigo-wash fills and real module names, and label illustrative frames as having no real data.",
+      "**Do** make the reduced-motion path land on the end state (docked, revealed, static).",
+      "**Do** use white (ink) fill for the primary action and a hairline ghost for the secondary.",
+      "**Do** show every change with arrow, signed text and \"vs <period>\", and set its good direction per metric (desertion and outstanding balance down; professors, billed and scholarships neutral).",
+      "**Do** set figures in tabular numerals, right-align numeric columns, and let only text cells wrap.",
+      "**Do** use series-1 for every single-series chart and add series-2 only as a second line with a legend.",
+      "**Do** open create and edit forms inline under the owning panel's header, and confirm destructive actions in place.",
+      "**Do** keep Operate motion to state changes (120-200ms) and the single 240ms page fade."
+    ],
+    "donts": [
+      "**Don't** introduce a second accent hue or a second typeface.",
+      "**Don't** put invented numbers, names or charts in illustrative frames.",
+      "**Don't** hide content in a way that needs JavaScript to undo.",
+      "**Don't** leave infinite animations running while they are off screen.",
+      "**Don't** use colored drop shadows or hard offset shadows; depth is tonal plus long soft black shadows on floating elements only.",
+      "**Don't** add uppercase eyebrows or kicker labels above headings.",
+      "**Don't** bring back the retired portal world (WebGL field, Anybody/Hanken type, ember accent).",
+      "**Don't** open modal dialogs on Operate surfaces.",
+      "**Don't** give a chart a second y-axis or more than two series.",
+      "**Don't** use series-2, success or danger as decoration or UI chrome; they encode data only.",
+      "**Don't** stagger, reveal or loop anything on page load in a workspace."
+    ]
+  }
+}

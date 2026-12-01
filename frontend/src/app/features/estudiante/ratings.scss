@@ -1,0 +1,82 @@
+.rate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 0.75rem;
+}
+
+.rate-card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  transition: border-color 200ms var(--ease);
+
+  header {
+    display: grid;
+    gap: 0.2rem;
+
+    strong {
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    span {
+      font-size: 0.75rem;
+    }
+  }
+
+  .btn {
+    justify-self: start;
+  }
+
+  &.is-done {
+    border-color: rgb(var(--success-rgb) / 0.35);
+  }
+}
+
+.star-input {
+  display: inline-flex;
+  gap: 0.25rem;
+  justify-self: start;
+  border-radius: 8px;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent-bright);
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    cursor: pointer;
+    transition: transform 140ms var(--ease);
+
+    svg {
+      width: 1.5rem;
+      height: 1.5rem;
+      fill: rgb(var(--ink-rgb) / 0.1);
+      transition: fill 140ms var(--ease);
+    }
+
+    &.on svg {
+      fill: var(--accent-bright);
+    }
+
+    &:hover {
+      transform: scale(1.08);
+    }
+
+    &:active {
+      transform: scale(0.94);
+    }
+  }
+}
+
+.star-label {
+  min-height: 1.2em;
+  font-size: 0.8125rem;
+}

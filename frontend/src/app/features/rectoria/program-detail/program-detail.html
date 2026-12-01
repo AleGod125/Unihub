@@ -1,0 +1,325 @@
+<section class="page" aria-labelledby="program-title">
+  @if (data.error()) {
+    <p class="error-state" role="alert">{{ 'rect.pd.loadError' | t }}</p>
+  } @else if (data.value(); as d) {
+    <header class="page-header">
+      <div>
+        <nav class="breadcrumb" [attr.aria-label]="'rect.breadcrumb' | t">
+          @if (base !== '/direccion') {
+            <a [routerLink]="[base, 'programas']">{{ 'nav.programs' | t }}</a><span aria-hidden="true">/</span>
+          }
+          @if (base === '/rectoria') {
+            <a [routerLink]="['/rectoria/facultades', d.program.faculty.id]">{{ d.program.faculty.name }}</a>
+          } @else {
+            <span>{{ d.program.faculty.name }}</span>
+          }
+        </nav>
+        <h1 id="program-title">{{ d.program.name }}</h1>
+        <p>{{ 'rect.pd.durationShift' | t: { count: d.program.durationSemesters, shift: ('rect.shift.' + d.program.shift | t) } }}</p>
+      </div>
+    </header>
+
+    <div class="kpi-grid">
+      <app-kpi-card [label]="'rect.ov.kpi.enrolled' | t" [value]="int(d.students.value)" [compared]="d.students" [against]="d.previousPeriod" />
+      <app-kpi-card [label]="'rect.ov.kpi.newStudents' | t" [value]="int(d.newStudents.value)" [compared]="d.newStudents" [against]="d.previousPeriod" />
+      <app-kpi-card [label]="'rect.ov.kpi.avgGrade' | t" [value]="grade(d.averageGrade.value)" [unit]="'rect.outOf5' | t" [compared]="d.averageGrade" [against]="d.previousPeriod" />
+      <app-kpi-card [label]="'rect.kpi.passRate' | t" [value]="pct(d.approvalRate.value)" [compared]="d.approvalRate" [against]="d.previousPeriod" />
+      <app-kpi-card [label]="'rect.kpi.dropout' | t" [value]="pct(d.desertionRate.value)" [compared]="d.desertionRate" [against]="d.previousPeriod" goodWhen="down" />
+    </div>
+
+    <!-- Naming the director is the rector's job; everyone else just needs to know who it is. -->
+    <section class="panel" aria-labelledby="director-title">
+        <div class="panel-header">
+          <div>
+            <h2 id="director-title">{{ 'role.director' | t }}</h2>
+            @if (canAssignDirector()) {
+              <p>{{ 'rect.pd.headLead' | t }}</p>
+            }
+          </div>
+          @if (!choosingDirector() && canAssignDirector()) {
+            <button type="button" class="btn btn--ghost btn--small" (click)="openDirector()">
+              {{ (d.program.director ? 'rect.pd.changeHead' : 'rect.pd.assignHead') | t }}
+            </button>
+          }
+        </div>
+        <div class="panel-body">
+          @if (directorSaved(); as message) {
+            <p class="success-line" role="status">{{ message }}</p>
+          }
+          @if (fired(); as message) {
+            <p class="success-line" role="status">{{ message }}</p>
+          }
+          @if (d.program.director; as director) {
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap">
+              <span class="person">{{ director.name }}<small>{{ director.email }}</small></span>
+              <span class="row-actions">
+                @if (base !== '/direccion') {
+                  <app-contact-actions [userId]="director.userId" [name]="director.name" [base]="base" />
+                }
+                @if (canManagePeople() && director.userId) {
+                  @if (confirmFireUserId() === director.userId) {
+                    <button type="button" class="btn btn--danger-ghost btn--small" [attr.aria-disabled]="firing()" (click)="fire(director.userId, director.name)">
+                      {{ (firing() ? 'rect.firing' : 'rect.yesFire') | t }}
+                    </button>
+                    <button type="button" class="btn btn--ghost btn--small" (click)="confirmFireUserId.set(null)">{{ 'common.cancel' | t }}</button>
+                  } @else {
+                    <button type="button" class="icon-btn" [attr.aria-label]="'rect.fireName' | t: { name: director.name }" [attr.title]="'rect.fire' | t" (click)="confirmFireUserId.set(director.userId); fireError.set(null)">
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M6 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM2.5 13c0-2.1 1.6-3.4 3.5-3.4s3.5 1.3 3.5 3.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M11 6.5l3 3m0-3-3 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                      </svg>
+                    </button>
+                  }
+                }
+              </span>
+            </div>
+          } @else {
+            <p class="muted">{{ 'rect.pd.noHeadAssigned' | t }}</p>
+          }
+          @if (fireError(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+          }
+          @if (contact.error(); as e) {
+            <p class="form-error" role="alert">{{ e }}</p>
+          }
+        </div>
+        @if (choosingDirector()) {
+          <form class="inline-panel" (submit)="$event.preventDefault(); assignDirector()">
+            <div class="form-row">
+              <label class="field" style="flex: 1 1 14rem">
+                <span>{{ 'rect.fd.searchProfessor' | t }}</span>
+                <input class="input" type="search" [value]="directorQuery()" (input)="directorQuery.set($any($event.target).value)" [placeholder]="'rect.nameOrEmail' | t" />
+              </label>
+              <label class="field" style="flex: 2 1 20rem">
+                <span>{{ 'rect.professor' | t }}</span>
+                <select class="select" name="directorCandidate" [(ngModel)]="selectedDirectorCandidate">
+                  <option value="">{{ 'rect.fd.pickProfessorOpt' | t }}</option>
+                  @for (c of filteredDirectorCandidates(); track c.professorId) {
+                    <option [value]="c.professorId">{{ c.name }} ({{ degree(c.academicDegree) }}){{ c.sameFaculty ? '' : ' (' + ('rect.fd.otherFaculty' | t) + ')' }}</option>
+                  }
+                </select>
+              </label>
+              <button type="submit" class="btn btn--accent btn--small" [attr.aria-disabled]="directorSaving()">{{ (directorSaving() ? 'rect.assigning' : 'rect.pd.assignAsHead') | t }}</button>
+              <button type="button" class="btn btn--ghost btn--small" (click)="choosingDirector.set(false)">{{ 'common.cancel' | t }}</button>
+            </div>
+            @if (directorError(); as message) {
+              <p class="form-error" role="alert">{{ message }}</p>
+            }
+          </form>
+        }
+    </section>
+
+    @if (canEditTuition()) {
+      <section class="panel" aria-labelledby="tuition-title">
+        <div class="panel-header">
+          <div>
+            <h2 id="tuition-title">{{ 'rect.fin.tuition' | t }}</h2>
+            <p>{{ 'rect.pd.tuitionLead' | t: { period: d.period } }}</p>
+          </div>
+          @if (!editingTuition()) {
+            <button type="button" class="btn btn--ghost btn--small" (click)="startEditTuition()">
+              {{ (tuition.value()?.amount != null ? 'rect.pd.editValue' : 'rect.pd.setValue') | t }}
+            </button>
+          }
+        </div>
+        <div class="panel-body">
+          @if (tuitionSaved()) {
+            <p class="success-line" role="status">{{ 'rect.pd.tuitionSaved' | t }}</p>
+          }
+          @if (!editingTuition()) {
+            <p class="figure">
+              {{ tuition.value()?.amount != null ? cop(tuition.value()!.amount) : ('rect.pd.undefined' | t) }}
+            </p>
+          }
+        </div>
+        @if (editingTuition()) {
+          <form class="inline-panel" (submit)="$event.preventDefault(); saveTuition()">
+            <div class="form-row">
+              <label class="field" style="width: 14rem">
+                <span>{{ 'rect.pd.valuePerSemester' | t }}</span>
+                <input class="input" name="tuitionAmount" type="number" min="0" step="1000" [(ngModel)]="tuitionAmount" />
+              </label>
+              <button type="submit" class="btn btn--accent btn--small" [attr.aria-disabled]="tuitionSaving()">
+                {{ (tuitionSaving() ? 'rect.saving' : 'rect.pd.saveValue') | t }}
+              </button>
+              <button type="button" class="btn btn--ghost btn--small" (click)="editingTuition.set(false)">{{ 'common.cancel' | t }}</button>
+            </div>
+            @if (tuitionError(); as message) {
+              <p class="form-error" role="alert">{{ message }}</p>
+            }
+          </form>
+        }
+      </section>
+    }
+
+    <div class="chart-grid">
+      @for (chart of charts(); track chart.title) {
+        <section class="panel" [attr.aria-label]="chart.title">
+          <div class="panel-header"><h2>{{ chart.title }}</h2></div>
+          <div class="panel-body">
+            <app-line-chart [label]="chart.title" [labels]="chart.labels" [series]="chart.series" [format]="chart.format" [fromZero]="chart.fromZero" [minSpan]="chart.minSpan" />
+          </div>
+        </section>
+      }
+    </div>
+  }
+
+  <section class="panel" aria-labelledby="pensum-title">
+    <div class="panel-header">
+      <div>
+        <h2 id="pensum-title">{{ 'rect.pd.curriculum' | t }}</h2>
+        @if (pensum(); as c) {
+          <p>{{ 'rect.pd.curriculumSummary' | t: { subjects: c.totalSubjects, credits: c.totalCredits, semesters: c.durationSemesters } }}</p>
+        }
+      </div>
+      @if (canEdit()) {
+        <button type="button" class="btn btn--ghost btn--small" [attr.aria-expanded]="adding()" (click)="adding.set(!adding())">
+          {{ (adding() ? 'common.close' : 'rect.pd.addSubject') | t }}
+        </button>
+      }
+    </div>
+
+    @if (adding() && pensum(); as c) {
+      <form class="inline-panel" (submit)="$event.preventDefault(); add()">
+        <div class="form-row">
+          <label class="field">
+            <span>{{ 'rect.pd.semester' | t }}</span>
+            <select class="select" name="level" [(ngModel)]="newLevel">
+              @for (l of levels(c.durationSemesters); track l) {
+                <option [ngValue]="l">{{ 'rect.pd.semesterN' | t: { n: l } }}</option>
+              }
+            </select>
+          </label>
+          <label class="field" style="flex: 1 1 16rem">
+            <span>{{ 'rect.pd.subject' | t }}</span>
+            <input class="input" name="name" [(ngModel)]="newName" [placeholder]="'rect.pd.subjectNamePlaceholder' | t" autocomplete="off" />
+          </label>
+          <label class="field" style="width: 6rem">
+            <span>{{ 'rect.pd.credits' | t }}</span>
+            <input class="input" name="credits" type="number" min="1" max="12" [(ngModel)]="newCredits" />
+          </label>
+          <label class="field">
+            <span>{{ 'rect.pd.type' | t }}</span>
+            <select class="select" name="required" [(ngModel)]="newRequired">
+              <option [ngValue]="true">{{ 'rect.pd.required' | t }}</option>
+              <option [ngValue]="false">{{ 'rect.pd.elective' | t }}</option>
+            </select>
+          </label>
+          <button type="submit" class="btn btn--accent btn--small" [attr.aria-disabled]="saving()">{{ (saving() ? 'rect.pd.adding' : 'rect.pd.addToCurriculum') | t }}</button>
+        </div>
+        @if (formError(); as message) {
+          <p class="form-error" role="alert">{{ message }}</p>
+        }
+      </form>
+    }
+
+    @if (pensum(); as c) {
+      <div class="pensum" tabindex="0" [attr.aria-label]="'rect.pd.scrollLabel' | t">
+        @for (level of c.levels; track level.level) {
+          <div class="semester">
+            <h3>{{ 'rect.pd.semesterN' | t: { n: level.level } }}</h3>
+            <ul>
+              @for (s of level.subjects; track s.id) {
+                <li class="subject" [class.is-elective]="!s.isRequired" [class.is-selected]="selectedSubjectId() === s.subjectId">
+                  <button
+                    type="button"
+                    class="subject-open"
+                    [attr.aria-expanded]="selectedSubjectId() === s.subjectId"
+                    [attr.aria-label]="'rect.pd.viewReport' | t: { name: s.name }"
+                    (click)="toggleSubject(s.subjectId)"
+                  >
+                    <span class="subject-name">{{ s.name }}</span>
+                    <span class="subject-meta">{{ s.code }}, {{ 'rect.pd.creditsN' | t: { count: s.credits } }}{{ s.isRequired ? '' : ', ' + ('rect.pd.electiveLower' | t) }}</span>
+                  </button>
+                  @if (canEdit()) {
+                    @if (confirmRemove() === s.id) {
+                      <span class="confirm">
+                        <button type="button" class="btn btn--danger-ghost btn--small" (click)="remove(s.id)">{{ 'rect.pd.remove' | t }}</button>
+                        <button type="button" class="btn btn--ghost btn--small" (click)="confirmRemove.set(null)">{{ 'common.no' | t }}</button>
+                      </span>
+                    } @else {
+                      <button type="button" class="icon-btn remove" [attr.aria-label]="'rect.pd.removeFromCurriculum' | t: { name: s.name }" (click)="confirmRemove.set(s.id)">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+                      </button>
+                    }
+                  }
+                </li>
+              } @empty {
+                <li class="muted">{{ 'rect.pd.noSubjects' | t }}</li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="panel-body"><div class="skeleton-block" style="height: 12rem"></div></div>
+    }
+
+    @if (selectedSubjectId()) {
+      <div class="subject-report" role="region" aria-labelledby="subject-report-title">
+        @if (subjectOverview.value(); as o) {
+          <div class="panel-header sub">
+            <div>
+              <h3 id="subject-report-title">{{ o.subject.name }}</h3>
+              <p>
+                {{ o.subject.code }} · {{ 'rect.pd.creditsN' | t: { count: o.subject.credits } }} · {{ 'rect.pd.semesterN' | t: { n: o.subject.semesterLevel } }}{{ o.subject.isRequired ? '' : ' · ' + ('rect.pd.elective' | t) }} ·
+                {{ o.period }}
+              </p>
+            </div>
+            <button type="button" class="icon-btn" [attr.aria-label]="'rect.pd.closeReport' | t" (click)="selectedSubjectId.set(null)">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+            </button>
+          </div>
+          @if (o.groups.length) {
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'rect.pd.group' | t }}</th>
+                    <th scope="col">{{ 'rect.professor' | t }}</th>
+                    <th scope="col">{{ 'rect.pd.schedule' | t }}</th>
+                    <th scope="col" class="num">{{ 'nav.students' | t }}</th>
+                    <th scope="col">{{ 'rect.col.status' | t }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (g of o.groups; track g.id) {
+                    <tr>
+                      <td><span class="person">{{ 'rect.pd.groupN' | t: { code: g.groupCode } }}<small>{{ modality[g.modality] ? (modality[g.modality] | t) : g.modality }}</small></span></td>
+                      <td>
+                        @if (g.professor; as p) {
+                          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap">
+                            <span class="person">{{ p.name }}<small>{{ p.email }}</small></span>
+                            <app-contact-actions [userId]="p.userId" [name]="p.name" [base]="base" />
+                          </div>
+                        } @else {
+                          <span class="muted">{{ 'rect.pd.noProfessor' | t }}</span>
+                        }
+                      </td>
+                      <td>
+                        @for (m of g.meetings; track m.id) {
+                          <span class="slot-chip">{{ 'rect.wd.' + m.weekday | t }} {{ m.startsAt }}–{{ m.endsAt }}@if (m.room) { · {{ m.room }} }</span>
+                        } @empty {
+                          <span class="muted">{{ 'rect.pd.noSlots' | t }}</span>
+                        }
+                      </td>
+                      <td class="num">{{ g.enrolled }}/{{ g.capacity }}</td>
+                      <td><span class="status" [attr.data-status]="g.status === 'publicado' ? 'done' : g.status === 'borrador' ? 'pending' : 'error'">{{ groupStatus[g.status] ? (groupStatus[g.status] | t) : g.status }}</span></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else if (!subjectOverview.isLoading()) {
+            <p class="muted pad">{{ 'rect.pd.noGroups' | t: { period: o.period } }}</p>
+          }
+          @if (contact.error(); as e) {
+            <p class="form-error pad" role="alert">{{ e }}</p>
+          }
+        } @else {
+          <div class="panel-body"><div class="skeleton-block" style="height: 6rem"></div></div>
+        }
+      </div>
+    }
+  </section>
+</section>

@@ -1,0 +1,95 @@
+<section class="page" aria-labelledby="act-title">
+  @if (data.error()) {
+    <p class="error-state" role="alert">{{ 'est.cs.notEnrolled' | t }}</p>
+  } @else if (data.value(); as c) {
+    @if (activity(); as a) {
+      <header class="page-header">
+        <div>
+          <nav class="breadcrumb" [attr.aria-label]="'est.cs.breadcrumb' | t">
+            <a routerLink="/estudiante/cursos">{{ 'nav.myCourses' | t }}</a><span aria-hidden="true">/</span>
+            <a [routerLink]="['/estudiante/asignaturas', id()]" [queryParams]="{ actividad: a.id }">{{ c.section.subject.name }}</a><span aria-hidden="true">/</span>
+            <span>{{ a.title }}</span>
+          </nav>
+          <h1 id="act-title">{{ a.title }}</h1>
+          <p>
+            <span class="act-kind" [attr.data-kind]="a.kind">{{ kind[a.kind] | t }}</span>
+            @if (a.dueAt && a.kind !== 'material') { {{ 'est.cs.dueOn' | t: { when: when(a.dueAt) } }} · {{ due(a.dueAt) }} }
+          </p>
+        </div>
+        <a class="btn btn--ghost btn--small" [routerLink]="['/estudiante/asignaturas', id()]" [queryParams]="{ actividad: a.id }">{{ 'est.act.back' | t }}</a>
+      </header>
+
+      <div class="act-grid">
+        <section class="panel" aria-labelledby="brief-title">
+          <div class="panel-header"><h2 id="brief-title">{{ 'est.act.brief' | t }}</h2></div>
+          <div class="panel-body brief">
+            @if (a.description) { <p>{{ a.description }}</p> }
+            @if (a.instructions) { <p class="instructions">{{ a.instructions }}</p> }
+            @if (!a.description && !a.instructions) { <p class="muted">{{ 'est.act.noBrief' | t }}</p> }
+            <p class="muted small">@if (a.dueAt) { {{ 'est.cs.deadline' | t: { when: when(a.dueAt) } }} · }@if (a.maxScore) { {{ 'est.cs.maxGrade' | t: { grade: grade(a.maxScore) } }} }</p>
+            @if (a.files.length) {
+              <span class="files">
+                @for (f of a.files; track f.id) {
+                  <a class="file-chip" [href]="fileUrl(f.id)">{{ f.name }} <small>{{ size(f.size) }}</small></a>
+                }
+              </span>
+            }
+          </div>
+        </section>
+
+        @if (a.kind !== 'material') {
+          <section class="panel" aria-labelledby="sub-title">
+            <div class="panel-header">
+              <h2 id="sub-title">{{ 'est.cs.yourSub' | t }}</h2>
+              @if (a.mySubmission?.status === 'revisada') {
+                <span class="status" data-status="done">{{ 'est.cs.graded' | t }}{{ a.mySubmission?.score !== null ? ' · ' + grade(a.mySubmission!.score) : '' }}</span>
+              } @else if (a.mySubmission?.late) {
+                <span class="status" data-status="error">{{ 'est.cs.lateSub' | t }}</span>
+              } @else if (a.mySubmission) {
+                <span class="status" data-status="active">{{ 'est.cs.submitted' | t }}</span>
+              } @else if (late(a)) {
+                <span class="status" data-status="error">{{ 'est.cs.notSubmitted' | t }}</span>
+              }
+            </div>
+            <div class="panel-body sub">
+              @if (a.mySubmission; as s) {
+                <span class="muted">{{ 'est.cs.registered' | t: { when: when(s.submittedAt) } }}@if (s.late) { · {{ 'est.cs.pastDeadline' | t }}}</span>
+                @if (s.textAnswer) { <blockquote>{{ s.textAnswer }}</blockquote> }
+                @for (f of s.files; track f.id) { <a class="file-chip" [href]="fileUrl(f.id)">{{ f.name }} <small>{{ size(f.size) }}</small></a> }
+                @if (s.status === 'revisada') {
+                  <div class="feedback">
+                    <strong>{{ s.score !== null ? ('est.cs.gradeLine' | t: { grade: grade(s.score) }) : ('est.cs.reviewed' | t) }}</strong>
+                    @if (s.feedback) { <p>{{ s.feedback }}</p> }
+                  </div>
+                }
+              } @else {
+                <p class="muted">{{ 'est.act.nothingYet' | t }}</p>
+              }
+              @if (sent()) { <p class="success-line" role="status">{{ 'est.cs.sentOk' | t }}</p> }
+
+              @if (a.mySubmission?.status !== 'revisada' && c.section.isCurrent) {
+                <form class="submit-form" (submit)="$event.preventDefault(); submit(a)">
+                  @if (a.acceptsText) {
+                    <label class="field"><span>{{ (a.mySubmission ? 'est.cs.replaceAnswer' : 'est.cs.yourAnswer') | t }}</span><textarea class="input textarea" rows="5" [value]="text(a)" (input)="answer.set($any($event.target).value)"></textarea></label>
+                  }
+                  @if (a.acceptsFiles) {
+                    <label class="field"><span>{{ 'est.cs.files' | t }}</span><input class="input file" type="file" multiple (change)="pick($event)" /></label>
+                  }
+                  @if (error(); as e) { <p class="form-error" role="alert">{{ e }}</p> }
+                  <div class="form-row">
+                    <button type="submit" class="btn btn--accent btn--small" [attr.aria-disabled]="sending()">{{ sending() ? ('est.sending' | t) : a.mySubmission ? ('est.cs.replaceSub' | t) : ('est.cs.submit' | t) }}</button>
+                    @if (late(a)) { <span class="muted small">{{ 'est.cs.lateWarning' | t }}</span> }
+                  </div>
+                </form>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    } @else {
+      <p class="error-state" role="alert">{{ 'est.act.notFound' | t }}</p>
+    }
+  } @else {
+    <div class="skeleton-block" style="height: 14rem"></div>
+  }
+</section>

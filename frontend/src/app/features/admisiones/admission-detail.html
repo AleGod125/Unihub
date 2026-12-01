@@ -1,0 +1,43 @@
+<section class="page" aria-labelledby="adm-detail-title">
+  @if (data.error()) {
+    <p class="error-state" role="alert">{{ 'adm.detail.notFound' | t }}</p>
+  } @else if (data.value(); as a) {
+    <header class="page-header">
+      <div>
+        <nav class="breadcrumb" [attr.aria-label]="'adm.detail.crumb' | t"><a routerLink="/admisiones">{{ 'nav.home' | t }}</a><span aria-hidden="true">/</span><span>{{ a.name }}</span></nav>
+        <h1 id="adm-detail-title">{{ a.name }}</h1>
+        <p>{{ 'adm.detail.lead' | t: { when: when(a.createdAt), period: a.period.code } }}</p>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="panel-header"><h2>{{ 'adm.detail.data' | t }}</h2></div>
+      <dl class="panel-body facts">
+        <div><dt>{{ 'adm.col.document' | t }}</dt><dd>{{ a.documentType }} {{ a.documentNumber }}</dd></div>
+        <div><dt>{{ 'adm.f.phone' | t }}</dt><dd>{{ a.phone }}</dd></div>
+        <div><dt>{{ 'adm.f.email' | t }}</dt><dd>{{ a.contactEmail }}</dd></div>
+        <div><dt>{{ 'adm.col.program' | t }}</dt><dd>{{ a.program.name }}</dd></div>
+        <div><dt>{{ 'adm.done.email' | t }}</dt><dd>{{ a.institutionalEmail }}</dd></div>
+        <div><dt>{{ 'adm.done.studentCode' | t }}</dt><dd>{{ a.studentCode }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header"><h2>{{ 'adm.detail.photos' | t }}</h2></div>
+      <div class="panel-body photos">
+        @for (k of kinds; track k.kind) {
+          <figure [attr.data-kind]="k.kind">
+            @if (a.photos[k.kind]) {
+              <a [href]="photo(k.kind)" target="_blank" rel="noopener"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" [src]="photo(k.kind)" [alt]="k.label | t" loading="lazy" /></a>
+            } @else {
+              <span class="skipped">{{ 'adm.shot.skipped' | t }}</span>
+            }
+            <figcaption>{{ k.label | t }}</figcaption>
+          </figure>
+        }
+      </div>
+    </section>
+  } @else {
+    <div class="skeleton-block" style="height: 12rem"></div>
+  }
+</section>

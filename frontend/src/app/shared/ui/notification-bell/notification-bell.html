@@ -1,0 +1,51 @@
+<button
+  type="button"
+  class="icon-btn bell"
+  [attr.aria-expanded]="open()"
+  aria-controls="notifications-panel"
+  [attr.aria-label]="'ui.notifAria' | t: { status: unreadLabel() }"
+  (click)="toggle()"
+>
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M4 6.5a4 4 0 0 1 8 0v2.6l1.2 2.1H2.8L4 9.1V6.5ZM6.5 13a1.6 1.6 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+  @if (unread() > 0) {
+    <span class="count" aria-hidden="true">{{ unread() > 99 ? '99+' : unread() }}</span>
+  }
+</button>
+<span class="visually-hidden" role="status" aria-atomic="true">{{ unreadLabel() }}</span>
+
+@if (open()) {
+  <section id="notifications-panel" class="panel-pop" [attr.aria-label]="'ui.notifications' | t">
+    <header>
+      <h2>{{ 'ui.notifications' | t }}</h2>
+      @if (unread() > 0) {
+        <button type="button" class="link-btn" (click)="readAll()">{{ 'ui.markAllRead' | t }}</button>
+      }
+    </header>
+    @if (feed(); as f) {
+      @if (f.items.length === 0) {
+        <p class="empty-line">{{ 'ui.notifEmpty' | t }}</p>
+      } @else {
+        <ul>
+          @for (n of f.items; track n.id) {
+            <li>
+              <button type="button" class="item" [class.is-unread]="!n.read" (click)="follow(n)">
+                <span class="kind" [attr.data-kind]="n.kind" aria-hidden="true"></span>
+                <span class="text">
+                  <strong>{{ n.title }}</strong>
+                  @if (n.body) {
+                    <span>{{ n.body }}</span>
+                  }
+                  <small>{{ ago(n.createdAt) }}</small>
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    } @else {
+      <div class="skeleton-block" style="height: 6rem; margin: 0.75rem"></div>
+    }
+  </section>
+}

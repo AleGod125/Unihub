@@ -1,0 +1,112 @@
+@if (data.value(); as d) {
+  <div class="insights">
+    <div class="kpi-grid">
+      <div class="stat"><p class="label">{{ 'acad.groupsPublished' | t }}</p><p class="value">{{ int(d.activeGroups) }}</p></div>
+      <div class="stat"><p class="label">{{ 'acad.subjectsOffered' | t }}</p><p class="value">{{ int(d.subjectsOffered) }}</p></div>
+      <div class="stat"><p class="label">{{ 'acad.professorsWithGroups' | t }}</p><p class="value">{{ int(d.professorsTeaching) }}</p></div>
+      @if (base !== '/direccion') {
+        <div class="stat">
+          <p class="label">{{ 'acad.direction' | t }}</p>
+          @if (d.director; as dir) {
+            <p class="value small">{{ dir.name }}</p>
+            <app-contact-actions [userId]="dir.userId" [name]="dir.name" [base]="base" />
+          } @else {
+            <p class="value small muted">{{ 'acad.noDirector' | t }}</p>
+          }
+        </div>
+      }
+    </div>
+    @if (contact.error(); as e) {
+      <p class="form-error" role="alert">{{ e }}</p>
+    }
+
+    <div class="chart-grid two">
+      <section class="panel" aria-labelledby="dist-title">
+        <div class="panel-header">
+          <div><h2 id="dist-title">{{ 'acad.studentsByLevel' | t }}</h2><p>{{ 'acad.activeIn' | t: { period: d.period } }}</p></div>
+        </div>
+        <div class="panel-body">
+          @if (d.distribution.length) {
+            <ul class="bars">
+              @for (row of d.distribution; track row.level) {
+                <li>
+                  <span class="lbl">{{ row.level }}°</span>
+                  <span class="bar"><i [style.width.%]="(row.students / maxLevel()) * 100"></i></span>
+                  <span class="val">{{ int(row.students) }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">{{ 'acad.noActive' | t }}</p>
+          }
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="hard-title">
+        <div class="panel-header">
+          <div>
+            <h2 id="hard-title">{{ 'acad.hardSubjects' | t }}</h2>
+            <p>{{ d.difficultSubjects.period ? ('acad.failIn' | t: { period: d.difficultSubjects.period }) : ('acad.noFinals' | t) }}</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th scope="col">{{ 'acad.col.subject' | t }}</th><th scope="col" class="num">{{ 'acad.col.failRate' | t }}</th><th scope="col" class="num">{{ 'acad.col.average' | t }}</th></tr></thead>
+            <tbody>
+              @for (s of d.difficultSubjects.items; track s.subject) {
+                <tr>
+                  <td>{{ s.subject }}</td>
+                  <td class="num"><span class="meter fail"><span><i [style.width.%]="s.failRate"></i></span><span>{{ pct(s.failRate) }}</span></span></td>
+                  <td class="num">{{ grade(s.average) }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="3" class="muted">{{ 'acad.notEnoughInfo' | t }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="chart-grid two" style="align-items: start">
+      <section class="panel" aria-labelledby="top-title">
+        <div class="panel-header">
+          <div><h2 id="top-title">{{ 'acad.topRated' | t }}</h2><p>{{ d.ratingsNote }}</p></div>
+        </div>
+        @if (d.topRated.length) {
+          <div class="panel-body">
+            <ol class="ranked">
+              @for (p of d.topRated; track p.id) {
+                <li><a [routerLink]="[base, 'profesores', p.id]">{{ p.name }}</a><span>{{ 'acad.ratedLine' | t: { grade: grade(p.average), count: p.count } }}</span></li>
+              }
+            </ol>
+          </div>
+        } @else {
+          <div class="empty">
+            <strong>{{ 'acad.noInfoTitle' | t }}</strong>
+            <span>{{ 'acad.noInfoBody' | t }}</span>
+          </div>
+        }
+      </section>
+
+      <section class="panel" aria-labelledby="alerts-title">
+        <div class="panel-header">
+          <div><h2 id="alerts-title">{{ 'acad.alertsTitle' | t }}</h2><p>{{ 'acad.alertsPanelCount' | t: { count: d.alerts.total, n: int(d.alerts.total) } }}</p></div>
+          <a class="btn btn--ghost btn--small" [routerLink]="[base, 'alertas']">{{ 'acad.seeAllF' | t }}</a>
+        </div>
+        <ul class="alert-list">
+          @for (a of d.alerts.items.slice(0, 5); track a.studentId) {
+            <li>
+              <a [routerLink]="[base, 'estudiantes', a.studentId]">{{ a.name }}</a>
+              <app-alert-reasons [reasons]="a.reasons" />
+            </li>
+          } @empty {
+            <li class="muted">{{ 'acad.noneOverThresholds' | t }}</li>
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+} @else if (data.isLoading()) {
+  <div class="skeleton-block" style="height: 14rem"></div>
+}

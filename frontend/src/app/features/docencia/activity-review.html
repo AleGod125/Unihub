@@ -1,0 +1,85 @@
+<section class="page" aria-labelledby="act-title">
+  @if (data.error()) {
+    <p class="error-state" role="alert">{{ 'doc.rv.noAccess' | t }}</p>
+  } @else if (data.value(); as d) {
+    <header class="page-header">
+      <div>
+        <nav class="breadcrumb" [attr.aria-label]="'doc.breadcrumb' | t"><a routerLink="/docencia/grupos">{{ 'nav.myCourses' | t }}</a><span aria-hidden="true">/</span><a [routerLink]="['/docencia/grupos', d.activity.sectionId]" [queryParams]="{ tab: 'curso' }">{{ 'doc.rv.back' | t }}</a></nav>
+        <h1 id="act-title">{{ d.activity.title }}</h1>
+        <p>{{ due(d.activity.dueAt) }}@if (d.activity.maxScore) { · {{ 'doc.rv.maxGrade' | t: { grade: grade(d.activity.maxScore) } }}}</p>
+      </div>
+    </header>
+
+    <div class="kpi-grid">
+      <div class="stat"><p class="label">{{ 'doc.rv.submitted' | t }}</p><p class="value">{{ d.summary.submitted }}<span class="unit">/ {{ d.students.length }}</span></p></div>
+      <div class="stat"><p class="label">{{ 'doc.rv.reviewed' | t }}</p><p class="value">{{ d.summary.reviewed }}</p></div>
+      <div class="stat"><p class="label">{{ 'doc.rv.late' | t }}</p><p class="value">{{ d.summary.late }}</p></div>
+      <div class="stat"><p class="label">{{ 'doc.rv.missing' | t }}</p><p class="value">{{ d.summary.missing ?? '—' }}</p><p class="hint">{{ d.summary.missing === null ? ('doc.rv.notDue' | t) : ('doc.rv.pastDue' | t) }}</p></div>
+    </div>
+
+    @if (d.activity.instructions || d.activity.files.length) {
+      <section class="panel">
+        <div class="panel-header"><h2>{{ 'doc.instructions' | t }}</h2></div>
+        <div class="panel-body prose">
+          @if (d.activity.instructions) { <p>{{ d.activity.instructions }}</p> }
+          @for (f of d.activity.files; track f.id) {
+            <a class="file-chip" [href]="fileUrl(f.id)">{{ f.name }} <small>{{ size(f.size) }}</small></a>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>{{ 'doc.rv.submissions' | t }}</h2>
+        <div class="seg compact" role="tablist" [attr.aria-label]="'doc.rv.filterAria' | t">
+          <button type="button" role="tab" [attr.aria-selected]="filter() === 'todos'" (click)="filter.set('todos')">{{ 'doc.rv.all' | t }}</button>
+          <button type="button" role="tab" [attr.aria-selected]="filter() === 'pendientes'" (click)="filter.set('pendientes')">{{ 'doc.toReview' | t }}</button>
+          <button type="button" role="tab" [attr.aria-selected]="filter() === 'sin-entrega'" (click)="filter.set('sin-entrega')">{{ 'doc.rv.noSubmission' | t }}</button>
+        </div>
+      </div>
+      <ul class="submissions">
+        @for (row of d.students; track row.enrollmentId) {
+          @if (visible(row.submission)) {
+            <li [class.is-open]="row.submission && open() === row.submission.id">
+              <div class="sub-row">
+                <span class="person">{{ row.name }}<small>{{ row.code }}</small></span>
+                @if (row.submission; as s) {
+                  <span class="muted">{{ when(s.submittedAt) }}@if (s.late) { · <span class="late">{{ 'doc.rv.lateLower' | t }}</span>}</span>
+                  @if (s.status === 'revisada') {
+                    <span class="status" data-status="done">{{ s.score !== null ? grade(s.score) : ('doc.rv.reviewedOne' | t) }}</span>
+                  } @else {
+                    <span class="status" data-status="active">{{ 'doc.toReview' | t }}</span>
+                  }
+                  <button type="button" class="btn btn--ghost btn--small" [attr.aria-expanded]="open() === s.id" (click)="review(s)">{{ (open() === s.id ? 'common.close' : 'doc.review') | t }}</button>
+                } @else {
+                  <span class="muted">{{ 'doc.rv.noSubmission' | t }}</span>
+                }
+              </div>
+              @if (row.submission; as s) {
+                @if (open() === s.id) {
+                  <div class="inline-panel review">
+                    @if (s.textAnswer) {
+                      <blockquote>{{ s.textAnswer }}</blockquote>
+                    }
+                    @for (f of s.files; track f.id) {
+                      <a class="file-chip" [href]="fileUrl(f.id)">{{ f.name }} <small>{{ size(f.size) }}</small></a>
+                    }
+                    <div class="form-row">
+                      <label class="field" style="width: 8rem"><span>{{ 'doc.rv.grade' | t }}</span><input class="input" inputmode="decimal" [value]="score()" (input)="score.set($any($event.target).value)" [placeholder]="'doc.rv.scorePh' | t" /></label>
+                      <label class="field" style="flex: 1 1 20rem"><span>{{ 'doc.rv.feedback' | t }}</span><textarea class="input textarea" rows="2" [value]="feedback()" (input)="feedback.set($any($event.target).value)"></textarea></label>
+                    </div>
+                    @if (error(); as e) { <p class="form-error" role="alert">{{ e }}</p> }
+                    <div class="form-row"><button type="button" class="btn btn--accent btn--small" [attr.aria-disabled]="saving()" (click)="save(s)">{{ (saving() ? 'doc.saving' : 'doc.rv.saveReview') | t }}</button></div>
+                  </div>
+                }
+              }
+            </li>
+          }
+        }
+      </ul>
+    </section>
+  } @else {
+    <div class="skeleton-block" style="height: 18rem"></div>
+  }
+</section>

@@ -1,0 +1,427 @@
+<section class="page" aria-labelledby="people-title">
+  <header class="page-header">
+    <div>
+      <h1 id="people-title">{{ 'nav.people' | t }}</h1>
+      <p>{{ 'rect.pe.lead' | t }}</p>
+    </div>
+    @if (canManagePeople()) {
+      <div class="row-actions">
+        <button type="button" class="btn btn--ghost btn--small" (click)="openAppoint('director')">{{ 'rect.pe.appointPost' | t }}</button>
+        <button type="button" class="btn btn--ghost btn--small" (click)="openHire()">{{ 'rect.pe.hire' | t }}</button>
+      </div>
+    }
+  </header>
+
+  <div class="seg" role="tablist" [attr.aria-label]="'rect.pe.roleType' | t">
+    @for (t of tabs; track t.id) {
+      <button type="button" role="tab" [attr.aria-selected]="current() === t.id" (click)="select(t.id)">{{ t.label | t }}</button>
+    }
+  </div>
+
+  @if (contact.error(); as e) {
+    <p class="form-error" role="alert">{{ e }}</p>
+  }
+  @if (fired(); as message) {
+    <p class="success-line" role="status">{{ message }}</p>
+  }
+  @if (fireError(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+  }
+  @if (hired(); as h) {
+    <p class="success-line" role="status">
+      {{ 'rect.pe.hiredBefore' | t }}<strong>{{ h.name }}</strong>@if (h.post) { {{ 'rect.pe.hiredAs' | t: { post: h.post } }}}. {{ 'rect.pe.email' | t }}: <strong>{{ h.email }}</strong>. {{ 'rect.pe.activationCode' | t }}:
+      <strong>{{ h.activationCode }}</strong> — {{ 'rect.pe.codeWarning' | t }} {{ h.mail }}
+    </p>
+  }
+  @if (appointed(); as message) {
+    <p class="success-line" role="status">{{ message }}</p>
+  }
+
+  @if (hiring()) {
+    <section class="panel" aria-labelledby="hire-title">
+      <div class="panel-header">
+        <div>
+          <h2 id="hire-title">{{ 'rect.pe.hire' | t }}</h2>
+          <p>{{ 'rect.pe.hireLead' | t }}</p>
+        </div>
+      </div>
+      <form class="panel-body" style="display: grid; gap: 1rem" (submit)="$event.preventDefault(); hireProfessor()">
+        <div class="form-row">
+          <label class="field" style="flex: 0 1 13rem">
+            <span>{{ 'rect.pe.post' | t }}</span>
+            <select class="select" [(ngModel)]="hireRole" name="hireRole">
+              <option value="profesor">{{ 'role.profesor' | t }}</option>
+              <option value="decano">{{ 'rect.post.decano' | t }}</option>
+              <option value="director">{{ 'role.director' | t }}</option>
+            </select>
+          </label>
+          @if (hireRole === 'director') {
+            <label class="field" style="flex: 1 1 16rem">
+              <span>{{ 'rect.pe.programToLead' | t }}</span>
+              <select class="select" [(ngModel)]="newProgramId" name="programId">
+                <option value="">{{ 'rect.pe.pickProgram' | t }}</option>
+                @for (p of programs.value() ?? []; track p.id) {
+                  <option [value]="p.id">{{ p.name }}{{ p.director ? '' : ' · ' + ('rect.pe.noHeadLower' | t) }}</option>
+                }
+              </select>
+            </label>
+          } @else {
+            <label class="field" style="flex: 1 1 16rem">
+              <span>{{ (hireRole === 'decano' ? 'rect.pe.facultyToLead' : 'rect.col.faculty') | t }}</span>
+              <select class="select" [(ngModel)]="newFacultyId" name="facultyId">
+                <option value="">{{ 'rect.prog.pickFaculty' | t }}</option>
+                @for (f of faculties.value() ?? []; track f.id) {
+                  <option [value]="f.id">{{ f.name }}{{ hireRole === 'decano' && !f.dean ? ' · ' + ('rect.pe.noDeanLower' | t) : '' }}</option>
+                }
+              </select>
+            </label>
+          }
+        </div>
+        <div class="form-row">
+          <label class="field" style="flex: 1 1 12rem">
+            <span>{{ 'rect.pe.givenNames' | t }}</span>
+            <input class="input" [(ngModel)]="newGivenNames" name="givenNames" />
+          </label>
+          <label class="field" style="flex: 1 1 10rem">
+            <span>{{ 'rect.pe.firstSurname' | t }}</span>
+            <input class="input" [(ngModel)]="newFirstSurname" name="firstSurname" />
+          </label>
+          <label class="field" style="flex: 1 1 10rem">
+            <span>{{ 'rect.pe.secondSurname' | t }}</span>
+            <input class="input" [(ngModel)]="newSecondSurname" name="secondSurname" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field" style="flex: 0 0 7rem">
+            <span>{{ 'rect.pe.document' | t }}</span>
+            <select class="select" [(ngModel)]="newDocumentType" name="documentType">
+              @for (t of documentTypes; track t) {
+                <option [value]="t">{{ t }}</option>
+              }
+            </select>
+          </label>
+          <label class="field" style="flex: 1 1 10rem">
+            <span>{{ 'rect.pe.documentNumber' | t }}</span>
+            <input class="input" [(ngModel)]="newDocumentNumber" name="documentNumber" />
+          </label>
+          <label class="field" style="flex: 1 1 14rem">
+            <span>{{ 'rect.pe.contactEmail' | t }}</span>
+            <input class="input" type="email" [(ngModel)]="newContactEmail" name="contactEmail" autocomplete="off" />
+          </label>
+          <label class="field" style="flex: 1 1 10rem">
+            <span>{{ 'rect.pe.employment' | t }}</span>
+            <select class="select" [(ngModel)]="newEmployment" name="employment">
+              @for (e of employments; track e.id) {
+                <option [value]="e.id">{{ e.label | t }}</option>
+              }
+            </select>
+          </label>
+          <label class="field" style="flex: 1 1 10rem">
+            <span>{{ 'rect.pe.degree' | t }}</span>
+            <select class="select" [(ngModel)]="newAcademicDegree" name="academicDegree">
+              @for (d of academicDegrees; track d.id) {
+                <option [value]="d.id">{{ d.label | t }}</option>
+              }
+            </select>
+          </label>
+        </div>
+        @if (hireRole !== 'profesor' && holderOf(hireRole, hireRole === 'director' ? newProgramId : newFacultyId); as holder) {
+          <p class="form-hint">{{ (hireRole === 'decano' ? 'rect.pe.replaceDean' : 'rect.pe.replaceHead') | t: { holder } }}</p>
+        }
+        @if (hireError(); as message) {
+          <p class="form-error" role="alert">{{ message }}</p>
+        }
+        <div class="form-row">
+          <button type="submit" class="btn btn--accent btn--small" [attr.aria-disabled]="hireSaving()">{{ (hireSaving() ? 'rect.pe.hiring' : 'rect.pe.hire') | t }}</button>
+          <button type="button" class="btn btn--ghost btn--small" (click)="hiring.set(false)">{{ 'common.cancel' | t }}</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (appoint(); as a) {
+    <section class="panel" aria-labelledby="appoint-title">
+      <div class="panel-header">
+        <div>
+          <h2 id="appoint-title">{{ 'rect.pe.appointPost' | t }}</h2>
+          <p>{{ 'rect.pe.appointLead' | t }}</p>
+        </div>
+      </div>
+      <form class="panel-body" style="display: grid; gap: 1rem" (submit)="$event.preventDefault(); appointNow()">
+        <div class="form-row">
+          @if (a.professorName) {
+            <div class="field" style="flex: 1 1 14rem">
+              <span>{{ 'rect.professor' | t }}</span>
+              <strong>{{ a.professorName }}</strong>
+            </div>
+          }
+          <label class="field" style="flex: 0 1 13rem">
+            <span>{{ 'rect.pe.post' | t }}</span>
+            <select class="select" [(ngModel)]="appointPost" (ngModelChange)="changeAppointPost()" name="appointPost">
+              <option value="decano">{{ 'rect.post.decano' | t }}</option>
+              <option value="director">{{ 'role.director' | t }}</option>
+            </select>
+          </label>
+          <label class="field" style="flex: 1 1 16rem">
+            <span>{{ (appointPost === 'decano' ? 'rect.col.faculty' : 'rect.col.program') | t }}</span>
+            <select class="select" [(ngModel)]="appointUnitId" (ngModelChange)="loadAppointCandidates()" name="appointUnit">
+              <option value="">{{ 'rect.pe.pick' | t }}</option>
+              @if (appointPost === 'decano') {
+                @for (f of faculties.value() ?? []; track f.id) {
+                  <option [value]="f.id">{{ f.name }}{{ f.dean ? '' : ' · ' + ('rect.pe.noDeanLower' | t) }}</option>
+                }
+              } @else {
+                @for (p of programs.value() ?? []; track p.id) {
+                  <option [value]="p.id">{{ p.name }}{{ p.director ? '' : ' · ' + ('rect.pe.noHeadLower' | t) }}</option>
+                }
+              }
+            </select>
+          </label>
+        </div>
+        @if (!a.professorId) {
+          <div class="form-row">
+            <label class="field" style="flex: 1 1 14rem">
+              <span>{{ 'rect.fd.searchProfessor' | t }}</span>
+              <input class="input" type="search" name="appointQuery" [value]="appointQuery()" (input)="appointQuery.set($any($event.target).value)" [placeholder]="'rect.nameOrEmail' | t" />
+            </label>
+            <label class="field" style="flex: 2 1 20rem">
+              <span>{{ 'rect.professor' | t }}</span>
+              <select class="select" [(ngModel)]="appointProfessorId" name="appointProfessor">
+                <option value="">{{ (appointUnitId ? 'rect.fd.pickProfessorOpt' : 'rect.pe.unitFirst') | t }}</option>
+                @for (c of filteredAppointCandidates(); track c.professorId) {
+                  <option [value]="c.professorId">{{ c.name }} ({{ degree(c.academicDegree) }}){{ c.sameFaculty ? '' : ' (' + ('rect.fd.otherFaculty' | t) + ')' }}</option>
+                }
+              </select>
+            </label>
+          </div>
+        }
+        @if (holderOf(appointPost, appointUnitId); as holder) {
+          <p class="form-hint">{{ 'rect.pe.heldBy' | t: { holder } }}</p>
+        }
+        @if (appointError(); as message) {
+          <p class="form-error" role="alert">{{ message }}</p>
+        }
+        <div class="form-row">
+          <button type="submit" class="btn btn--accent btn--small" [attr.aria-disabled]="appointSaving()">
+            {{ (appointSaving() ? 'rect.pe.appointing' : appointPost === 'decano' ? 'rect.pe.appointAsDean' : 'rect.pe.appointAsHead') | t }}
+          </button>
+          <button type="button" class="btn btn--ghost btn--small" (click)="appoint.set(null)">{{ 'common.cancel' | t }}</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="panel" role="tabpanel" [attr.aria-label]="'rect.pe.tab.' + current() | t">
+    @switch (current()) {
+      @case ('decanos') {
+        @if (vacantFaculties().length) {
+          <div class="vacancies">
+            <h2>{{ 'rect.pe.vacantFaculties' | t }}</h2>
+            <ul>
+              @for (f of vacantFaculties(); track f.id) {
+                <li>
+                  <span>{{ f.name }}</span>
+                  @if (canManagePeople()) {
+                    <span class="row-actions">
+                      <button type="button" class="btn btn--ghost btn--small" (click)="openAppoint('decano', f.id)">{{ 'rect.pe.appointProfessor' | t }}</button>
+                      <button type="button" class="btn btn--ghost btn--small" (click)="openHire('decano', f.id)">{{ 'rect.pe.hireDean' | t }}</button>
+                    </span>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        }
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'rect.col.dean' | t }}</th>
+                <th scope="col">{{ 'rect.col.faculty' | t }}</th>
+                <th scope="col">{{ 'rect.pe.since' | t }}</th>
+                <th scope="col">{{ 'nav.students' | t }}</th>
+                <th scope="col" class="num">{{ 'rect.col.average' | t }}</th>
+                <th scope="col" class="num">{{ 'rect.kpi.passRate' | t }}</th>
+                <th scope="col" class="num">{{ 'rect.kpi.dropout' | t }}</th>
+                <th scope="col" class="num">{{ 'rect.kpi.attendance' | t }}</th>
+                <th scope="col"><span class="visually-hidden">{{ 'rect.col.actions' | t }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of deans.value() ?? []; track r.email) {
+                <tr>
+                  <td><span class="person">{{ r.name }}<small>{{ r.email }}</small></span></td>
+                  <td><a [routerLink]="['/rectoria/facultades', r.unit.id]">{{ r.unit.name }}</a></td>
+                  <td class="muted">{{ r.since }}</td>
+                  <td>{{ int(r.metrics.students.value) }} <app-delta [value]="r.metrics.students" /></td>
+                  <td class="num">{{ grade(r.metrics.averageGrade) }}</td>
+                  <td class="num">{{ pct(r.metrics.approvalRate) }}</td>
+                  <td class="num">{{ pct(r.metrics.desertionRate) }}</td>
+                  <td class="num">{{ pct(r.metrics.attendanceRate) }}</td>
+                  <td class="num">
+                    <span class="row-actions">
+                      <app-contact-actions [userId]="r.userId" [name]="r.name" [base]="base" />
+                      @if (canManagePeople() && r.userId) {
+                        @if (confirmFireUserId() === r.userId) {
+                          <button type="button" class="btn btn--danger-ghost btn--small" [attr.aria-disabled]="firing()" (click)="fire(r.userId, r.name)">{{ (firing() ? 'rect.firing' : 'rect.yesFire') | t }}</button>
+                          <button type="button" class="btn btn--ghost btn--small" (click)="confirmFireUserId.set(null)">{{ 'common.cancel' | t }}</button>
+                        } @else {
+                          <button type="button" class="icon-btn" [attr.aria-label]="'rect.fireName' | t: { name: r.name }" [attr.title]="'rect.fire' | t" (click)="confirmFireUserId.set(r.userId); fireError.set(null)">
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                              <path d="M6 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM2.5 13c0-2.1 1.6-3.4 3.5-3.4s3.5 1.3 3.5 3.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                              <path d="M11 6.5l3 3m0-3-3 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                            </svg>
+                          </button>
+                        }
+                      }
+                    </span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="9" class="muted">{{ (deans.isLoading() ? 'common.loading' : 'rect.pe.noDeans') | t }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      @case ('directores') {
+        @if (vacantPrograms().length) {
+          <div class="vacancies">
+            <h2>{{ 'rect.pe.vacantPrograms' | t }}</h2>
+            <ul>
+              @for (p of vacantPrograms(); track p.id) {
+                <li>
+                  <span class="person">{{ p.name }}<small>{{ p.faculty.name }}</small></span>
+                  @if (canManagePeople()) {
+                    <span class="row-actions">
+                      <button type="button" class="btn btn--ghost btn--small" (click)="openAppoint('director', p.id)">{{ 'rect.pe.appointProfessor' | t }}</button>
+                      <button type="button" class="btn btn--ghost btn--small" (click)="openHire('director', p.id)">{{ 'rect.pe.hireHead' | t }}</button>
+                    </span>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        }
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'rect.col.head' | t }}</th>
+                <th scope="col">{{ 'rect.col.program' | t }}</th>
+                <th scope="col">{{ 'rect.col.faculty' | t }}</th>
+                <th scope="col">{{ 'nav.students' | t }}</th>
+                <th scope="col" class="num">{{ 'rect.col.average' | t }}</th>
+                <th scope="col" class="num">{{ 'rect.kpi.passRate' | t }}</th>
+                <th scope="col" class="num">{{ 'rect.kpi.dropout' | t }}</th>
+                <th scope="col"><span class="visually-hidden">{{ 'rect.col.actions' | t }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of directors.value() ?? []; track r.email) {
+                <tr>
+                  <td><span class="person">{{ r.name }}<small>{{ r.email }}</small></span></td>
+                  <td><a [routerLink]="['/rectoria/programas', r.unit.id]">{{ r.unit.name }}</a></td>
+                  <td class="muted">{{ r.unit.faculty }}</td>
+                  <td>{{ int(r.metrics.students.value) }} <app-delta [value]="r.metrics.students" /></td>
+                  <td class="num">{{ grade(r.metrics.averageGrade) }}</td>
+                  <td class="num">{{ pct(r.metrics.approvalRate) }}</td>
+                  <td class="num">{{ pct(r.metrics.desertionRate) }}</td>
+                  <td class="num">
+                    <span class="row-actions">
+                      <app-contact-actions [userId]="r.userId" [name]="r.name" [base]="base" />
+                      @if (canManagePeople() && r.userId) {
+                        @if (confirmFireUserId() === r.userId) {
+                          <button type="button" class="btn btn--danger-ghost btn--small" [attr.aria-disabled]="firing()" (click)="fire(r.userId, r.name)">{{ (firing() ? 'rect.firing' : 'rect.yesFire') | t }}</button>
+                          <button type="button" class="btn btn--ghost btn--small" (click)="confirmFireUserId.set(null)">{{ 'common.cancel' | t }}</button>
+                        } @else {
+                          <button type="button" class="icon-btn" [attr.aria-label]="'rect.fireName' | t: { name: r.name }" [attr.title]="'rect.fire' | t" (click)="confirmFireUserId.set(r.userId); fireError.set(null)">
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                              <path d="M6 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM2.5 13c0-2.1 1.6-3.4 3.5-3.4s3.5 1.3 3.5 3.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                              <path d="M11 6.5l3 3m0-3-3 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                            </svg>
+                          </button>
+                        }
+                      }
+                    </span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="8" class="muted">{{ (directors.isLoading() ? 'common.loading' : 'rect.pe.noHeads') | t }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      @case ('profesores') {
+        <div class="panel-header">
+          <label class="field" style="flex: 1 1 16rem">
+            <span class="visually-hidden">{{ 'rect.fd.searchProfessor' | t }}</span>
+            <input class="input" type="search" [placeholder]="'rect.pe.searchPlaceholder' | t" [value]="query()" (input)="query.set($any($event.target).value)" />
+          </label>
+          <p>{{ 'rect.pe.professorCount' | t: { count: sortedProfessors().length, groups: withGroups() } }}</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'rect.professor' | t }}</th>
+                <th scope="col">{{ 'rect.col.faculty' | t }}</th>
+                <th scope="col">{{ 'rect.pe.training' | t }}</th>
+                <th scope="col" class="num">{{ 'rect.pe.groups' | t }}</th>
+                <th scope="col" class="num"><button type="button" class="sort" [attr.aria-pressed]="sortKey() === 'students'" (click)="sortKey.set('students')">{{ 'nav.students' | t }}</button></th>
+                <th scope="col" class="num"><button type="button" class="sort" [attr.aria-pressed]="sortKey() === 'averageGrade'" (click)="sortKey.set('averageGrade')">{{ 'rect.col.average' | t }}</button></th>
+                <th scope="col" class="num"><button type="button" class="sort" [attr.aria-pressed]="sortKey() === 'approvalRate'" (click)="sortKey.set('approvalRate')">{{ 'rect.kpi.passRate' | t }}</button></th>
+                <th scope="col" class="num"><button type="button" class="sort" [attr.aria-pressed]="sortKey() === 'attendanceRate'" (click)="sortKey.set('attendanceRate')">{{ 'rect.kpi.attendance' | t }}</button></th>
+                <th scope="col"><span class="visually-hidden">{{ 'rect.col.actions' | t }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of sortedProfessors(); track p.professorId) {
+                <tr>
+                  <td><span class="person"><a [routerLink]="['/rectoria/profesores', p.professorId]">{{ p.name }}</a><small>{{ p.email }}</small></span></td>
+                  <td class="muted">{{ p.faculty }}</td>
+                  <td class="muted">{{ degree(p.academicDegree) }}, {{ (p.employment === 'planta' ? 'rect.pe.empLower.planta' : 'rect.pe.empLower.catedra') | t }}</td>
+                  <td class="num">{{ p.sections }}</td>
+                  <td class="num">{{ int(p.students) }}</td>
+                  <td class="num">{{ grade(p.averageGrade) }}</td>
+                  <td class="num">{{ pct(p.approvalRate) }}</td>
+                  <td class="num">{{ pct(p.attendanceRate) }}</td>
+                  <td class="num">
+                    <span class="row-actions">
+                      <app-contact-actions [userId]="p.userId" [name]="p.name" [base]="base" />
+                      @if (canManagePeople()) {
+                        <button type="button" class="icon-btn" [attr.aria-label]="'rect.pe.appointNameAria' | t: { name: p.name }" [attr.title]="'rect.pe.appointTitle' | t" (click)="openAppoint('director', '', { id: p.professorId, name: p.name })">
+                          <svg viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M6 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM2.5 13c0-2.1 1.6-3.4 3.5-3.4s3.5 1.3 3.5 3.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M12 9.5v-4m-2 2 2-2 2 2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                        </button>
+                      }
+                      @if (canManagePeople() && p.userId) {
+                        @if (confirmFireUserId() === p.userId) {
+                          <button type="button" class="btn btn--danger-ghost btn--small" [attr.aria-disabled]="firing()" (click)="fire(p.userId, p.name)">{{ (firing() ? 'rect.firing' : 'rect.yesFire') | t }}</button>
+                          <button type="button" class="btn btn--ghost btn--small" (click)="confirmFireUserId.set(null)">{{ 'common.cancel' | t }}</button>
+                        } @else {
+                          <button type="button" class="icon-btn" [attr.aria-label]="'rect.fireName' | t: { name: p.name }" [attr.title]="'rect.fire' | t" (click)="confirmFireUserId.set(p.userId); fireError.set(null)">
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                              <path d="M6 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM2.5 13c0-2.1 1.6-3.4 3.5-3.4s3.5 1.3 3.5 3.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                              <path d="M11 6.5l3 3m0-3-3 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                            </svg>
+                          </button>
+                        }
+                      }
+                    </span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="9" class="muted">{{ (professors.isLoading() ? 'common.loading' : 'rect.pe.noProfessors') | t }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </section>
+</section>
